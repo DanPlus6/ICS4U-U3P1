@@ -1,0 +1,775 @@
+
+########## ./src/control/ControlMapper.ts ##########
+```
+// maps input to control actions
+
+```
+
+
+########## ./src/control/InputManager.ts ##########
+```
+// manages/receives player control input
+
+```
+
+
+########## ./src/CONFIG.ts ##########
+```
+export const CONFIG = {
+    // rendering
+    'CANVAS_ID': 'game-canvas',
+    'FPS': '120'
+
+    // objects
+
+
+    // control
+    
+};
+
+```
+
+
+########## ./src/core/ObjectPool.ts ##########
+```
+// template for creating game-object pools (e.g players, entities, particles)
+
+```
+
+
+########## ./src/core/Updateable.ts ##########
+```
+// contract for updateable game objects (e.g particles, player, walls) for managers
+
+```
+
+
+########## ./src/core/Canvas.ts ##########
+```
+export class Canvas {
+    static #inst: Canvas;
+    readonly cv: HTMLCanvasElement;
+    readonly ctx: CanvasRenderingContext2D;
+    readonly h: number;
+    readonly w: number;
+
+    private constructor(canvasId: string) {
+        this.cv = document.getElementById(canvasId) as HTMLCanvasElement;
+        this.ctx = this.cv.getContext('2d') as CanvasRenderingContext2D;
+
+        this.h = this.cv.clientHeight;
+        this.w = this.cv.clientWidth;
+    }
+
+    /**
+     * static method controlling access to the singleton canvas
+     */
+    public static inst(canvasId?: string): Canvas {
+        if (!Canvas.#inst && canvasId && canvasId.trim()) {
+            Canvas.#inst = new Canvas(canvasId);
+        }
+
+        return Canvas.#inst;
+    }
+}
+
+```
+
+
+########## ./src/core/GameLoop.ts ##########
+```
+// class (may not have to be) for managing updating the game (loop)
+
+```
+
+
+########## ./src/core/SpatialGrid.ts ##########
+```
+// spatial grid for containing bottom "real-space layer" game objects
+// for optimizing proximity reliant object-to-object checks such as collision detection
+
+// depending on use case (multiple game maps or regions, save entities, multiple saves),
+// this could be a simpleton, but keep as just normal class to be flexible
+
+```
+
+
+########## ./src/geometry/Point.ts ##########
+```
+import { type Point2D } from '../types/Point2D.ts';
+
+export class Point implements Point2D {
+    x: number;
+    y: number;
+
+    constructor(x: number, y: number) {
+        this.x = x;
+        this.y = y;
+    }
+
+    getDistTo(p2: Point2D): number {
+        const distX: number = p2.x -this.x;
+        const distY: number = p2.y-this.y;
+
+        return Math.sqrt(distX*distX + distY*distY);
+    }
+
+    move(): void {}
+}
+
+```
+
+
+########## ./src/geometry/Rectangle.ts ##########
+```
+import { type Shape2D } from "../types/inc_RenderInfo2D.ts";
+
+class Rectangle implements Shape2D {
+    private length: number;
+    private width: number;
+
+    public constructor(length: number, width: number) {
+        this.length = length;
+        this.width = width;
+    }
+
+    get area(): number {
+        return this.length * this.width;
+    }
+
+    get perimeter(): number {
+        return (this.length + this.width) * 2;
+    }
+}
+
+```
+
+
+########## ./src/geometry/RandomPoint.ts ##########
+```
+import { randomInt } from '../utils/randomInt.ts';
+import { type Point2D } from '../types/Point2D.ts';
+
+export class RandomPoint implements Point2D {
+    x: number;
+    y: number;
+
+    constructor() {
+        this.x = randomInt(0,500);
+        this.y = randomInt(0,500);
+    }
+
+    getDistTo(p2: Point2D): number {
+        const distX: number = p2.x - this.x;
+        const distY: number = p2.y - this.y;
+
+        return Math.sqrt(distX*distX + distY*distY);
+    }
+
+    move(): void {
+        this.x = randomInt(0,500);
+        this.y = randomInt(0,500);
+    }
+}
+
+```
+
+
+########## ./src/geometry/Circle.ts ##########
+```
+import { type Shape2D } from "../types/inc_RenderInfo2D.ts";
+
+class Circle implements Shape2D {
+    private _radius: number;
+
+    /**
+     * Creates a circle
+     * @param r _radius of the circle
+     */
+    constructor(r: number) {
+        this._radius = r;
+    }
+
+    /** 
+     * Gets the radius of the circle
+     * @returns radius
+     */
+    get r(): number { return this._radius; }
+
+    get area(): number {
+        return Math.PI*this._radius*this._radius;
+    }
+
+    get perimeter(): number {
+        return 2*Math.PI*this._radius;
+    }
+    
+}
+
+```
+
+
+########## ./src/geometry/Triangle.ts ##########
+```
+import type { Shape2D } from "../types/inc_RenderInfo2D.ts";
+
+class Triangle implements Shape2D {
+    private s: number;
+    private m: number;
+    private l: number;
+
+    constructor(...sides: number[]) {
+        if (sides.length != 3) return;
+        const sorted: number[] = sides.toSorted((a, b) => a-b);
+
+        this.s = sorted[0]!;
+        this.m = sorted[1]!;
+        this.l = sorted[2]!;
+    }
+
+    get area(): number {
+        // right triangle
+        if (this.s**2 + this.m**2 == this.l**2) {
+            return 0.5 * this.s * this.m;    
+        } 
+        // equilateral
+        else if (this.s == this.m && this.m == this.l) {
+            return (3**0.5)/4 * this.s**2;
+        }
+        // scalene
+        else {
+            const sp = (this.s + this.m + this.l) / 2;
+            return (sp * (sp - this.s) * (sp - this.m) * (sp - this.l)) ** 0.5
+        }
+    }
+
+    get perimeter(): number {
+        return this.s+this.m+this.l;
+    }
+}
+
+```
+
+
+########## ./src/geometry/Particle.ts ##########
+```
+import { randomInt } from '../utils/randomInt.ts';
+import { Point } from './Point.ts';
+import { RandomPoint } from './RandomPoint.ts';
+import { type Point2D } from '../types/Point2D.ts';
+
+export class Particles {
+    private origin: Point;
+    private children: Point[] = [];
+    private radius: number;
+    private potency: number;
+
+    private genParticle() {
+        for (let px,py, i = 0; i < this.potency; ++i) {
+            px = randomInt(-this.radius, this.radius) + this.origin.x;
+            py = randomInt(-this.radius, this.radius) + this.origin.y, 
+
+            this.children.push( new Point(px,py) );
+        }
+    }
+
+    constructor(x: number, y: number, r: number = 20, pot: number = 10) {
+        this.origin = new Point(x,y);
+        this.radius = r;
+        this.potency = pot;
+
+        this.genParticle();
+    }
+
+    getDistTo(p2: Point2D): number {
+        const distX: number = p2.x - this.origin.x;
+        const distY: number = p2.y - this.origin.y;
+
+        return Math.sqrt(distX*distX + distY*distY);
+    }
+
+    move(nx: number, ny: number): void {
+        this.origin.x = nx;
+        this.origin.y = ny;
+    }
+    
+    printPoint(): void {
+        console.log(`${this.origin.x} ${this.origin.y}`);
+    }
+}
+
+```
+
+
+########## ./src/entities/CollisionManager.ts ##########
+```
+// class (could be singleton) for managing collision between objects
+
+```
+
+
+########## ./src/entities/Kinematic2D.ts ##########
+```
+// contract for 2d kinematic quantities for real-space game objects (should be entities)
+
+```
+
+
+########## ./src/entities/Entity.ts ##########
+```
+import { Point } from "../geometry/Point";
+
+export class Entity {
+    private _pos: Point;
+    private _vx: number;
+    private _vy: number;
+
+    constructor(x: number, y: number) {
+        this._pos = new Point(x,y);
+    }
+
+    render(ctx: CanvasRenderingContext2D): void {
+        // TODO: implement rendering
+    }
+}
+
+```
+
+
+########## ./src/entities/ParticleManager.ts ##########
+```
+// class (could singleton?) for managing particles spawning and pooling
+
+```
+
+
+########## ./src/entities/Collideable.ts ##########
+```
+// contract for collideable game objects
+
+```
+
+
+########## ./src/entities/EntityManager.ts ##########
+```
+// class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
+
+```
+
+
+########## ./src/lib/randomInt.ts ##########
+```
+/**
+ * Gets a random integer within a set range
+ * @param min minimum value
+ * @param max maximum value
+ * @returns random number
+ * 
+ * Precondition: min and max values are both real numbers
+ * Postcondition: random integer within bounds returned 
+ */
+export function randomInt(min: number = 0, max: number = 10) {
+    return Math.floor(Math.random() * (max-min+1)) + min;
+}
+
+```
+
+
+########## ./src/graphics/Render2DData.ts ##########
+```
+/**
+ * Interface to defines a 2D shape's functionality.
+ */
+export interface Shape2D {
+    /** Calculates and returns the shape's area */
+    get area(): number;
+    /** Calculates and returns the shape's perimeter */
+    get perimeter(): number;
+}
+
+```
+
+
+########## ./src/graphics/Renderable.ts ##########
+```
+// contract for renderable game elements/objects (invisible game objects such as triggers, spawners etc don't need render)
+
+export class Renderable {
+    
+    
+    draw() {
+
+    }
+}
+
+```
+
+
+########## ./src/graphics/Sprite.ts ##########
+```
+export class Sprite {
+    private readonly _img: HTMLImageElement;
+    private _w: number;
+    private _h: number;
+
+    constructor(w: number, h: number, src: string) {
+        this._w = w;
+        this._h = h;
+    
+        this._img = new Image(w,h);
+        this._img.src = src;
+    }
+
+    get h(): number { return this._h; }
+    get w(): number { return this._w; }
+}
+
+```
+
+
+########## ./src/graphics/AssetLoader.ts ##########
+```
+// class (could singleton?) managing asset loading, mostly used at start to make sure needed assets are loaded
+
+```
+
+
+########## ./src/index.ts ##########
+```
+import { CONFIG as CF } from './CONFIG';
+import { Canvas } from './core/Canvas';
+
+/** game canvas */
+const cv = Canvas.inst(CF.CANVAS_ID);
+
+
+
+
+```
+
+
+########## ./README.md ##########
+```
+# 1---interfaces
+
+To install dependencies:
+
+```bash
+bun install
+```
+
+To run:
+
+```bash
+bun run live
+```
+
+To type check:
+
+```bash
+bun check
+```
+
+Run `bun fmt` to format the code.
+
+This project was created using `bun init` in bun v1.4.4. [Bun](https:#bun.com) is a fast all-in-one JavaScript runtime.
+
+---
+
+## Project Structure Plan
+
+## Design Intensions
+
+- optimized system to be able to manage updates of game elements and objects of very high quantities
+- modular code, split into parts
+
+  - easy to collaborate on
+  - single responsibility
+  - mostly clean and easy to understand structure without too much redundancy
+  - this project can be easily adapted for another project
+- use good design patterns (don't have to strictly follow industry standards but if it works and is clean its fine)
+
+  - Composition over Inheritance:
+
+    - Entity HAS-A Transform, HAS-A Renderable (Sprite), and HAS-A Shape2D.
+  - Single responsibility and decouple stuff
+
+    - ex: ever make Entity extend Sprite or Shape2D
+  - Dependency Direction (No Circular Imports)
+
+    - no ascending hierarchy
+    - types/  <--  geometry/ & graphics/  <--  entities/  <--  managers/ & core/  <--  index.ts
+  - Zero Mid-Frame Allocations at Scale:
+
+    - Mutate Point coordinates in place during update(dt) and reuse pooled
+    - Particle/projectile instances via reset() instead of calling `new` per frame
+  - Consolidated Geometry:
+
+    - Keep Point (with static Point.random()), Circle, Rectangle (covering squares), and Triangle pure and stateless regarding game rules.
+
+### Directory Structure
+
+```txt
+src/
+├── index.ts				// main script that is included by sole html page
+├── CONFIG.ts				// global const configs
+
+├── control					// user control stuff
+│   ├── ControlMapper.ts	// maps input to control actions
+│   └── InputManager.ts		// manages/receives player control input
+
+├── core					// core engines and stuff that are (for entire game and not specific stuff e.g entities, geometry)
+│   ├── Canvas.ts			// game canvas
+│   ├── GameLoop.ts			// class (may not have to be) for managing updating the game (loop)
+│   ├── ObjectPool.ts		// template for creating pools for game-objects (e.g players, entities, particles)
+│   ├── SpatialGrid.ts		// spatial grid for containing bottom "real-space layer" game objects
+│   └── Updateable.ts		// contract for updateable game objects (e.g particles, player, walls) for managers
+
+├── entities				// bottom/real-space layer stuff
+│   ├── Collideable.ts		// contract for collideable game objects
+│   ├── CollisionManager.ts	// class (could be singleton) for managing collision between objects
+│   ├── Entity.ts			// class for defining "entities," base real-space objects
+│   ├── EntityManager.ts	// class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
+│   ├── Kinematic2D.ts		// contract for 2d kinematic quantities for real-space game objects (should be entities)
+│   └── ParticleManager.ts	// class (could singleton?) for managing particles spawning and pooling
+
+├── geometry				// shapes
+│   ├── Circle.ts			// circle shape? deprecate?
+│   ├── Particle.ts			// class for defining particles (top view layer, no interaction)
+│   ├── Point.ts			// DEPRECATED: used to define kinematic quantities
+│   ├── RandomPoint.ts		// DEPRECATED remove/fuse into point or smth idk
+│   ├── Rectangle.ts		// rectangle shape? deprecate?
+│   └── Triangle.ts			// triangle shape? deprecate?
+
+├── graphics				// rendering related stuff, (NOT restricted to top view layer)
+│   ├── AssetLoader.ts		// class (could singleton?) managing asset loading, mostly used at start to make sure needed assets are loaded
+│   ├── Render2DData.ts		// contract for 2d renderable element quantities
+│   ├── Renderable.ts		// class for renderable element (does not matter layer)
+│   └── Sprite.ts			// a renderable element for images
+
+└── lib						// stateless functions (for sharing, decoupling & simplify responsibility)
+    └── randomInt.ts
+```
+
+## Interfaces/Contracts
+
+* Point2D
+
+  * Purpose: Minimal spatial coordinate contract { x: number; y: number }.
+  * Benefit: Allows functions to accept Point instances, mouse coordinates, or
+    plain object literals interchangeably.
+* Shape2D
+
+  * Purpose: Standardizes geometric queries (calculateArea, calculatePerimeter,
+    containsPoint, getBoundingBox).
+  * Benefit: Decouples collision math from concrete entity classes.
+* Updatable
+
+  * Purpose: Standardizes time-stepped simulation:
+    isAlive: boolean
+    update(dt: number): void
+  * Benefit: Allows GameLoop and managers to tick entities, particle systems,
+    and timers uniformly.
+* Renderable
+
+  * Purpose: Standardizes canvas drawing:
+    render(ctx: CanvasRenderingContext2D, transform?: Transform): void
+  * Benefit: Completely decouples Entity from Sprite. An Entity can render a
+    static Sprite, AnimatedSprite, ShapeRenderer, HealthBar, or nothing at all.
+* Collidable
+
+  * Purpose: Connects world entities to Shape2D hitboxes:
+    layer: number
+    mask: number
+    getBounds(): Shape2D | undefined
+    onCollision(other: Collidable): void
+  * Benefit: CollisionManager resolves hits without knowing concrete subclasses.
+
+## Core Engines
+
+* Canvas (core/Canvas.ts)
+
+  * Owns the canvas DOM element, 2D rendering context (ctx), resizing, and
+    frame clearing (clear()).
+* GameLoop (core/GameLoop.ts)
+
+  * Owns requestAnimationFrame, calculates clamped deltaTime (dt) in seconds,
+    and drives the frame pipeline:
+    1. Input polling
+    2. EntityManager.update(dt) & ParticleManager.update(dt)
+    3. CollisionManager.resolve(...)
+    4. Canvas.clear()
+    5. EntityManager.render(ctx) & ParticleManager.render(ctx)
+* Transform (core/Transform.ts)
+
+  * Holds position (Point), rotation (radians), and scale (Point).
+  * Shared by Entity and passed into Renderable.render() so transforms stay
+    consistent without duplicating x/y/angle fields.
+* AssetLoader (graphics/AssetLoader.ts)
+
+  * Asynchronously loads and caches HTMLImageElements by string key before
+    gameplay starts, ensuring Sprite never deals with raw onload callbacks.
+* Sprite (graphics/Sprite.ts)
+
+  * Implements Renderable.
+  * Wraps a preloaded HTMLImageElement plus optional source crop coordinates
+    (sx, sy, sw, sh) for sprite sheets. Knows how to draw onto ctx, but has
+    zero knowledge of game physics or entity state.
+
+## Entities, Particles and Managers
+
+* Entity (entities/Entity.ts) [Abstract Base Class]
+
+  * Implements: Updatable, Renderable, Collidable
+  * Composition (Has-A relationships):
+    * transform: Transform
+    * visual?: Renderable   (e.g., Sprite, AnimatedSprite, or undefined)
+    * collider?: Shape2D    (e.g., Circle, Rectangle, Triangle)
+  * Role: Coordinates world-space behavior in update(dt) and delegates drawing
+    to visual.render() and bounds checking to collider.
+* EntityManager (entities/EntityManager.ts)
+
+  * Implements: Updatable, Renderable
+  * Responsibilities:
+    * Maintains active entities[] list.
+    * Uses deferred queues (pendingAdd / swap-and-pop removal of !isAlive)
+      so spawning or killing entities mid-frame never corrupts iteration.
+    * Feeds active Collidable entities to CollisionManager.
+    * Sorts by zIndex (if needed) and calls entity.render(ctx).
+* Particle (entities/Particle.ts)
+
+  * Lightweight flat data struct (x, y, vx, vy, age, lifetime, size, color,
+    isAlive) with a reset(...) method. Avoids heavy object/sprite overhead.
+* ParticleManager (entities/ParticleManager.ts)
+
+  * Implements: Updatable, Renderable
+  * Responsibilities:
+    * Pre-allocates a fixed pool of Particle instances (zero runtime GC spikes).
+    * emit(x, y, count, config) activates pooled slots via particle.reset().
+    * Updates active slice [0 .. activeCount - 1] and removes expired
+      particles in O(1) time via swap-and-pop.
+    * Batch-renders active particles directly to ctx, minimizing expensive
+      ctx.save() / ctx.restore() and fillStyle state changes.
+* CollisionManager & SpatialGrid (managers/CollisionManager.ts, core/SpatialGrid.ts)
+
+  * SpatialGrid buckets active Collidable entities into grid cells each frame
+    to avoid O(N^2) all-pairs checks.
+  * CollisionManager filters pairs via bitmask (layer & mask), tests Shape2D
+    intersections, and triggers onCollision() callbacks.
+
+```
+
+
+########## ./.gitignore ##########
+```
+# dependencies (bun install)
+node_modules
+
+# output
+out
+dist
+*.tgz
+
+# code coverage
+coverage
+*.lcov
+
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# dotenv environment variable files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+.env.local
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# IntelliJ based IDEs
+.idea
+
+# Finder (MacOS) folder config
+.DS_Store
+
+```
+
+
+########## ./files-and-contents.log ##########
+```
+
+```
+
+
+########## ./index.html ##########
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="./assets/styles.css">
+
+    <title>2 - Canvas Graphics</title>
+</head>
+<body>
+    <canvas id="game-canvas">
+        Graphics not supported
+    </canvas>
+
+    <script type="module" src="./dist/index.js"></script>
+</body>
+</html>
+
+```
+
+
+########## ./files-and-contents.sh ##########
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+out="${1:-./files-and-contents.log}"
+: > "$out"
+
+find . \
+    \( \
+        -path './.git' -o \
+        -path './node_modules' -o \
+        -path './.next' -o \
+        -path './dist' -o \
+        -path './build' -o \
+        -path './assets' \
+    \) -prune -o \
+    -type f \
+    ! -path './bun.lock' \
+    ! -path './package.json' \
+    ! -path './tsconfig.json' \
+    ! -path './tmp.sh' \
+    ! -path "$out" \
+    -print0 |
+xargs -0 sh -c '
+    for f do
+        printf "\n########## %s ##########\n\`\`\`\n" "$f"
+        cat -- "$f"
+        printf "\n\`\`\`\n\n"
+    done
+' _ >> "$out"
+
+```
+
+
+########## ./.vscode/settings.json ##########
+```
+{
+    "js/ts.tsdk.path": "node_modules/typescript"
+}
+
+```
+
