@@ -32,18 +32,13 @@ or if on Mac/Linux:
 curl -fsSL https://bun.com/install | bash
 ```
 
-
 ---
 
 ## Project Software Requirements
 
 ### Features
 
-
-
 ### Functions
-
-
 
 ## Project Structure Plan
 
@@ -80,44 +75,44 @@ curl -fsSL https://bun.com/install | bash
 
 ```txt
 src/
-├── index.ts    // main script that is included by sole html page
+├── index.ts    			// main script that is included by sole html page
 
-├── control     // user control stuff
-│   ├── ControlMapper.ts // maps input to control actions
-│   └── InputManager.ts  // manages/receives player control input
+├── control     			// user control stuff
+│   ├── ControlMapper.ts 	// maps input to control actions
+│   └── InputManager.ts  	// manages/receives player control input
 
-├── core     // core engines and stuff that are (for entire game and not specific stuff e.g entities, geometry)
-│   ├── Canvas.ts   // game canvas
-│   ├── GameLoop.ts   // class (may not have to be) for managing updating the game (loop)
-│   ├── ObjectPool.ts  // template for creating pools for game-objects (e.g players, entities, particles)
-│   ├── SpatialGrid.ts  // spatial grid for containing bottom "real-space layer" game objects
-│   └── Updateable.ts  // contract for updateable game objects (e.g particles, player, walls) for managers
+├── core     				// core engines and stuff that are (for entire game and not specific stuff e.g entities, geometry)
+│   ├── Canvas.ts 			// game canvas
+│   ├── GameLoop.ts   		// class (may not have to be) for managing updating the game (loop)
+│   ├── ObjectPool.ts  		// template for creating pools for game-objects (e.g players, entities, particles)
+│   ├── SpatialGrid.ts  	// spatial grid for containing bottom "real-space layer" game objects
+│   └── Updateable.ts  		// contract for updateable game objects (e.g particles, player, walls) for managers
 
-├── entities    // bottom/real-space layer stuff
-│   ├── Collideable.ts  // contract for collideable game objects
+├── entities    			// bottom/real-space layer stuff
+│   ├── Collideable.ts 		// contract for collideable game objects
 │   ├── CollisionManager.ts // class (could be singleton) for managing collision between objects
-│   ├── Entity.ts   // class for defining "entities," base real-space objects
-│   ├── EntityManager.ts // class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
-│   ├── Kinematic2D.ts  // contract for 2d kinematic quantities for real-space game objects (should be entities)
-│   └── ParticleManager.ts // class (could singleton?) for managing particles spawning and pooling
+│   ├── Entity.ts   		// class for defining "entities," base real-space objects
+│   ├── EntityManager.ts 	// class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
+│   ├── Kinematic2D.ts 		// contract for 2d kinematic quantities for real-space game objects (should be entities)
+│   └── ParticleManager.ts 	// class (could singleton?) for managing particles spawning and pooling
 
-├── geometry    // shapes
-│   ├── Circle.ts   // circle shape? deprecate?
-│   ├── Particle.ts   // class for defining particles (top view layer, no interaction)
-│   ├── Point.ts   // DEPRECATED: used to define kinematic quantities
-│   ├── RandomPoint.ts  // DEPRECATED remove/fuse into point or smth idk
-│   ├── Rectangle.ts  // rectangle shape? deprecate?
-│   └── Triangle.ts   // triangle shape? deprecate?
+├── geometry    			// shapes
+│   ├── Circle.ts  			// circle shape? deprecate?
+│   ├── Particle.ts   		// class for defining particles (top view layer, no interaction)
+│   ├── Point.ts   			// DEPRECATED: used to define kinematic quantities
+│   ├── RandomPoint.ts  	// DEPRECATED remove/fuse into point or smth idk
+│   ├── Rectangle.ts  		// rectangle shape? deprecate?
+│   └── Triangle.ts   		// triangle shape? deprecate?
 
-├── graphics    // rendering related stuff, (NOT restricted to top view layer)
-│   ├── AssetLoader.ts  // class (could singleton?) managing asset loading, mostly used at start to make sure needed assets are loaded
-│   ├── Render2DData.ts  // contract for 2d renderable element quantities
-│   ├── Renderable.ts  // interface for renderable element (does not matter layer)
-│   └── Sprite.ts   // a renderable element for images
+├── graphics    			// rendering related stuff, (NOT restricted to top view layer)
+│   ├── AssetLoader.ts  	// class (could singleton?) managing asset loading, mostly used at start to make sure needed assets are loaded
+│   ├── Render2DData.ts  	// contract for 2d renderable element quantities
+│   ├── Renderable.ts  		// interface for renderable element (does not matter layer)
+│   └── Sprite.ts   		// a renderable element for images
 
-└── lib      // stateless functions (for sharing, decoupling & simplify responsibility)
-| ├── CONFIG.ts   // global static const and literal configs
-    └── randomInt.ts
+└── lib      				// stateless functions (for sharing, decoupling & simplify responsibility)
+│   ├── CONFIG.ts   		// global static const and literal configs
+│   └── randomInt.ts		// generate random integers
 ```
 
 ## Interfaces/Contracts
