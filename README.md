@@ -60,7 +60,6 @@ This project was created using `bun init` in bun v1.4.4. [Bun](https:#bun.com) i
 ```txt
 src/
 ├── index.ts				// main script that is included by sole html page
-├── CONFIG.ts				// global const configs
 
 ├── control					// user control stuff
 │   ├── ControlMapper.ts	// maps input to control actions
@@ -96,6 +95,7 @@ src/
 │   └── Sprite.ts			// a renderable element for images
 
 └── lib						// stateless functions (for sharing, decoupling & simplify responsibility)
+|	├── CONFIG.ts			// global static const and literal configs
     └── randomInt.ts
 ```
 

@@ -1,4 +1,4 @@
-import { CONFIG as CF } from './CONFIG';
+import { CONFIG as CF } from './lib/CONFIG';
 import { Canvas } from './core/Canvas';
 
 /** game canvas */
