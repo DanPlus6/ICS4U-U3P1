@@ -38,7 +38,18 @@ curl -fsSL https://bun.com/install | bash
 
 ### Features
 
+- cooking?
+- food cook (change texture)
+- moke collide and dont go thru, cooks food
+- ooga booga
+- fishing?
+  - ![1796144645983](<assets/img/blobcat goes fishing.png>)
+- potion effects :bloblamp:
+- blobs and blob cats
+
 ### Functions
+
+
 
 ## Project Structure Plan
 
