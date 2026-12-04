@@ -1,32 +1,21 @@
 // maps input to control actions
 import { InputManager } from "./InputManager.ts";
 
-export class ActionMap {
-    /**
-     * maps key presses from an active InputManager object to an action for player momvenet
-     * @param {InputManager} inputManager active input manager object
-     */
-    constructor(inputManager) {
-        this.input = inputManager;
-        this.bindings = {
-            mvUp: ['ArrowUp', 'W', 'w'],
-            mvDown: ['ArrowDown', 'S', 's'],
-            mvLeft: ['ArrowLeft', 'A', 'a'],
-            mvRight: ['ArrowRight', 'D', 'd'],
-            pickupItem: [' '],
+const bindings = {
+        'mvU': ['ArrowUp', 'W', 'w'],
+        'mvD': ['ArrowDown', 'S', 's'],
+        'mvL': ['ArrowLeft', 'A', 'a'],
+        'mvR': ['ArrowRight', 'D', 'd'],
+        'click': ['mousedown']
+} as const;
 
-            // misc actions
-            barrelRoll: ['b', 'B'],
-            epilespy: ['End']
-        };
-    }
+export type CtrlAction = keyof typeof bindings;
 
-    /**
-     * Check if a requested player action is active
-     * @param {string} action player action to query for 
-     * @returns `true` if a valid key for requested action is pressed
-     */
-    isActive(action) {
-        return this.bindings[action].some(key => this.input.isDown(key));
-    }
+/**
+ * Check if a requested player action is active
+ * @param act player action to query for
+ * @returns `true` if a valid key for requested action is pressed
+ */
+export function isActive(act: CtrlAction): boolean {
+        return bindings[act].some((k: string) => InputManager.inst().isDown(k));
 }
