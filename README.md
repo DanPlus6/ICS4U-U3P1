@@ -608,16 +608,6 @@ The project distinguishes **RealParticles** from **visual-only** **Particles.** 
 
 The **GameLoop** coordinates **updating** and **rendering** through “window.requestAnimationFrame()”. It updates objects and components that need their state advanced, such as moving particles and the Campfire’s particle-emission component. The **SpatialGrid** organizes relevant real-space objects so collision and interaction checks can focus on nearby objects. The **EntityManager** manages the **lifecycle** of **active** Entities, while **ObjectPool** provides a separate mechanism for reusing **inactive objects.** Rendering responsibilities are kept separate from gameplay behaviour: the Canvas and rendering classes display the simulation, while the real-space entities and particle systems determine what happens in it.
 
-## ---
-
-# Open Design Question
-
-- Will one **ParticleManager** manage both **RealParticles** and **visual-only** **Particles**, or will the two categories need **separate** Managers?  
-- Do **InputManager** and **ControlMapper** have enough separate responsibilities to remain **two** classes?  
-- Does **Inventory** or **GameLoop** need to enforce a **single** instance, or is a **normal** instance sufficient?  
-- Should **Kinematic2D** be an interface, abstract class, or separate component?  
-- What responsibilities for collision will SpatialGrid and CollisionManager have?
-
 # **Unit 3 Project: Particle Simulation**
 
 # Project Overview
