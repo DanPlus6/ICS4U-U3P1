@@ -1,62 +1,52 @@
 import { Canvas } from "../core/Canvas.ts";
 
-/** class for managing user/player inputs */
-export class InputManager {
-        /**
-         * static method controlling access to singleton InputManager
-         */
-        public inst(): InputManager {
-                if (!InputManager._inst) {
-                        InputManager._inst = new InputManager();
-                }
-                return InputManager._inst;
-        }
+const bindings = {
+        'mvU': ['ArrowUp', 'W', 'w'],
+        'mvD': ['ArrowDown', 'S', 's'],
+        'mvL': ['ArrowLeft', 'A', 'a'],
+        'mvR': ['ArrowRight', 'D', 'd'],
+        'clk': ['mousedown']
+} as const;
 
-        /**
-         * check if a user input is currently active
-         * @param key querying input
-         * @returns whether queried input is currently
-         */
-        public isDown(key: string) {
-                // check truthfulness -- prevent non-existence/not-pressed-before cases
-                return !!this.keys.get(key);
-        }
+export type IptAction = keyof typeof bindings;
+const kState = new Map<string, boolean>();
 
-        private _inst: InputManager;
-        private keys: Record<string, boolean>;
+/** turn on state on key press */
+const kD = (e: KeyboardEvent) => kState.set(e.key, true);
+/** turn off state on key release */
+const kU = (e: KeyboardEvent) => kState.set(e.key, false);
+/** clear key states */
+const clr = () => kState.clear();
+/** turn on state when mouse pressed */
+const mD = () => kState.set('mousedown', true);
+/** turn off state when mouse released */
+const mU = () => kState.set('mouseup', false);
 
-        /** class for managing user/player inputs */
-        private constructor() {
-                /** map to store status of keys */
-                this.keys = {};
-        }
+/** start listening for user input events */
+export function attach() {
+        window.addEventListener('blur',clr);
 
-        /** clear keys on window unfocus */
-        private wUfc = () => this.keys.clear();
-        /** track keys when pressed */
-        private kD = (e: KeyboardEvent) => this.keys[e.key] = true;
-        /** track keys when released */
-        private kUp = (e: KeyboardEvent) => this.keys[e.key] = false;
-        /** track when mouse pressed */
-        private mD = () => this.keys['mousedown'] = true;
-        /** track when mouse released */
-        private mU = () => this.keys['mouseup'] = false;
+        window.addEventListener('keydown', kD);
+        window.addEventListener('keyup', kU);
+        Canvas.inst().cv.addEventListener('mousedown', mD);
+        Canvas.inst().cv.addEventListener('mouseup', mU);
+}
 
-        /** start listening for keyboard & mouse events */
-        private start() {
-                window.addEventListener('blur',this.wUfc);
-                window.addEventListener('keydown', this.kD);
-                window.addEventListener('keyup', this.kUp);
-                Canvas.inst().cv.addEventListener('mousedown', this.mD);
-                Canvas.inst().cv.addEventListener('mouseup', this.mU);
-        }
+/** stop listening for user input events */
+export function unattach() {
+        window.addEventListener('blur',clr);
 
-        /** stop listening for keyboard & mouse events */
-        private stop() {
-                window.addEventListener('blur',this.wUfc);
-                window.removeEventListener('keydown', this.kD);
-                window.removeEventListener('keyup', this.kUp);
-                Canvas.inst().cv.removeEventListener('mousedown', this.mD);
-                Canvas.inst().cv.addEventListener('mouseup', this.mU);
-        }
+        window.removeEventListener('keydown', kD);
+        window.removeEventListener('keyup', kU);
+        Canvas.inst().cv.removeEventListener('mousedown', mD);
+        Canvas.inst().cv.addEventListener('mouseup', mU);
+}
+
+/**
+ * Check if a requested player action is active
+ * @param act player action to query for
+ * @returns `true` if a valid key for requested action is pressed else `false`
+ */
+export function isActive(act: IptAction): boolean {
+        return bindings[act].some((k: string) => kState.get(k));
 }

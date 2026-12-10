@@ -1,16 +1,16 @@
 export class Sprite {
-    private readonly _img: HTMLImageElement;
-    private _w: number;
-    private _h: number;
+        /** aggregate image element */
+        private img: HTMLImageElement;
+        /** image width */
+        w: number;
+        /** image height */
+        h: number;
 
-    constructor(w: number, h: number, src: string) {
-        this._w = w;
-        this._h = h;
-    
-        this._img = new Image(w,h);
-        this._img.src = src;
-    }
+        constructor(src: string, w: number = 0, h: number = 0) {
+                this.img = (w > 0 && h > 0) ? new Image(w, h) : new Image();
+                this.img.src = src;
 
-    get h(): number { return this._h; }
-    get w(): number { return this._w; }
+                this.w = (w > 0) ? w : this.img.naturalWidth;
+                this.h = (h > 0) ? h : this.img.naturalHeight;
+        }
 }

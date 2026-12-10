@@ -1,4 +1,4 @@
-import { CONFIG as CF } from './lib/CONFIG';
+import { CONFIG as CF } from './CONFIG.ts';
 import { Canvas } from './core/Canvas';
 import { InputManager } from './control/InputManager';
 
