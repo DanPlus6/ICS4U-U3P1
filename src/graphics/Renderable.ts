@@ -10,6 +10,8 @@ export abstract class Renderable {
         ry: number;
         /** rotation angle (theta) */
         rt: number;
+        /** render priority of a renderable game element */
+        zIndex: number;
 
         /** draw the game element */
         public abstract draw() : void;

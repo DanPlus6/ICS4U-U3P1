@@ -1,9 +1,22 @@
+import {GameElement} from "./GameElement.ts";
+
 export class RenderManager {
+        /** store singleton instance */
         static #inst: RenderManager;
+        /** HTML5 canvas element */
         public readonly cv: HTMLCanvasElement;
+        /** HTML5 canvas 2d rendering context */
         public readonly ctx: CanvasRenderingContext2D;
+        /** game canvas height */
         public readonly cvh: number;
+        /** game canvas width */
         public readonly cvw: number;
+        /**
+         * rendering queue holding references to each renderable GameElement
+         *
+         * due to `CanvasRenderingContext2D` not having a
+         */
+        private renderQueue: GameElement[];
 
         private constructor(canvasId: string) {
                 this.cv = document.getElementById(canvasId) as HTMLCanvasElement;
@@ -11,10 +24,11 @@ export class RenderManager {
 
                 this.cvh = this.cv.clientHeight;
                 this.cvw = this.cv.clientWidth;
+                this.renderQueue = [];
         }
 
         /**
-         * static method controlling access to the singleton canvas
+         * static method controlling access to the singleton
          */
         public static inst(canvasId?: string): RenderManager {
                 if (!RenderManager.#inst && canvasId && canvasId.trim()) {
