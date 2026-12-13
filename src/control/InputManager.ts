@@ -28,8 +28,8 @@ export function attach() {
 
         window.addEventListener('keydown', kD);
         window.addEventListener('keyup', kU);
-        RenderManager.cv.addEventListener('mousedown', mD);
-        RenderManager.cv.addEventListener('mouseup', mU);
+        RenderManager.inst().cv.addEventListener('mousedown', mD);
+        RenderManager.inst().cv.addEventListener('mouseup', mU);
 }
 
 /** stop listening for user input events */
@@ -38,8 +38,8 @@ export function unattach() {
 
         window.removeEventListener('keydown', kD);
         window.removeEventListener('keyup', kU);
-        RenderManager.cv.removeEventListener('mousedown', mD);
-        RenderManager.cv.addEventListener('mouseup', mU);
+        RenderManager.inst().cv.removeEventListener('mousedown', mD);
+        RenderManager.inst().cv.addEventListener('mouseup', mU);
 }
 
 /**

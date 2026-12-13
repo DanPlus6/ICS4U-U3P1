@@ -28,7 +28,7 @@ export class RenderManager {
         }
 
         /**
-         * static method controlling access to the singleton
+         * get "THE" instance of RenderManager singleton
          */
         public static inst(canvasId?: string): RenderManager {
                 if (!RenderManager.#inst && canvasId && canvasId.trim()) {
