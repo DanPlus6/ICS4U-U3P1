@@ -10,9 +10,9 @@ export abstract class Renderable {
         ry: number;
         /** rotation angle (theta) */
         rt: number;
-        /** render priority of a renderable game element */
-        zIndex: number;
+        /** render priority of a renderable game element, similar to z-index in CSS */
+        zIdx: number;
 
-        /** draw the game element */
-        public abstract draw() : void;
+        /** render the game element */
+        public abstract render(ctx: CanvasRenderingContext2D): void;
 }
