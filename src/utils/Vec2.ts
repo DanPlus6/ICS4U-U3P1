@@ -1,4 +1,4 @@
-// david finishes this
+// boilerplate code
 
 export class Vec2 {
         private _x: number;
