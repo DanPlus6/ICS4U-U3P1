@@ -1,48 +1,99 @@
-export abstract class Entity {
-        protected worldX: number;
-        protected worldY: number;
+import type { Updateable } from "../core/Updateable";
+import { getMouseX, getMouseY } from '../control/InputManager';
 
-        protected active: boolean;
-        protected dragging: boolean;
-
-
+export abstract class Entity implements Updateable {
+        // ================ Main ================
         /**
-         * Creates an Entity at the specified world coordinates.
-         * @param worldX the initial horizontal world position.
-         * @param worldY the intiial vertical world position.
+         * An `Entity` is a 'game element' that exists in the "real-space layer,"
+         * able to interact with other 'game elements'
+         *
+         * @param x starting x coordinate
+         * @param y starting y coordinate
+         * @param speed speed (constant) (scalar; positive int)
          */
-        constructor(worldX: number, worldY: number){
-                this.worldX = worldX;
-                this.worldY = worldY;
+        constructor(x: number, y: number, speed: number) {
+                this._x = x; this._dstX = x;
+                this._y = y; this._dstY = y;
 
-                this.active = true;
-                this.dragging = false;
-        }
+                this._spd = speed;
+                this._th = 0;
 
-        public abstract update(): void;
-        public abstract interact(o: object): void;
+                this._vx = 0;
+                this._vy = 0;
 
-        /**
-         * Updates the Entity's position while it is being dragged.
-         */
-        public drag(x: number, y: number): void{
-                this.worldX = x;
-                this.worldY = y;
-                this.dragging = true;
+                this._isDrag = false;
         }
 
         /**
-         * Ends the Entity's dragging state.
+         * @Override can and should be **overriden** by children  
+         * Entrypoint method called each game tick by `GameLoop` to update the entity
          */
-        public drop(): void {
-                this.dragging = false;
+        public update(): void {
+                this.move();
+                this.dragUpdate();
         }
 
-        /**
-         * Resets shared Entity state for reuse.
-         */
-        public reset(): void {
-                this.active = false;
-                this.dragging = false;
+
+        // ================ Movement ================
+        /** real-space x coordinate */
+        protected _x: number;
+        /** real-space y coordinate */
+        protected _y: number;
+        
+        /** real-space movement speed */
+        protected _spd: number;
+        /** theta; real-space movement direction (**radians**) */
+        protected _th: number;
+
+        /** effective horizontal real-space velocity */
+        protected _vx: number;
+        /** effective vertical real-space velocity */
+        protected _vy: number;
+        /** real-space destination x coordinate */
+        protected _dstX: number;
+        /** real-space destination y coordinate */
+        protected _dstY: number;
+
+        /** set real-space destination location to move to */
+        public setDst(x: number, y: number): void {
+                this._dstX = x;
+                this._dstY = y;
+
+                const dX: number = this._x - this._dstX;
+                const dY: number = this._y - this._dstY;
+
+                this._th = Math.atan2(dY, dX);
+                this._vx = this._spd * Math.cos(this._th);
+                this._vy = this._spd * Math.sin(this._th);
+        }
+
+        /** Move the Entity per tick based on effective velocity */
+        protected move(): void {
+                this._x += this._vx;
+                this._y += this._vy;
+
+                if (this._x >= this._dstX && this._y >= this._dstY) {
+                        this._vx = 0;
+                        this._vy = 0;
+                }
+        }
+
+
+        // ================ Dragging ================
+        /** whether entity is currently being dragged */
+        protected _isDrag: boolean;
+
+        /** Starts the Entity's dragging state */
+        public startDrag(): void { this._isDrag = true }
+
+        /** Ends the Entity's dragging state */
+        public stopDrag(): void { this._isDrag = false; }
+
+        /** Updates the Entity's position while it is being dragged */
+        protected dragUpdate(): void {
+                if (this._isDrag) {
+                        this._x = getMouseX();
+                        this._y = getMouseY();
+                }
         }
 }
