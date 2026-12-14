@@ -17,6 +17,9 @@ export class SmokeParticle extends RealParticle{
             this.stationary = false;
         }
 
+        /**
+         * Updates Smoke movement and remaining lifetime.
+         */
         public update(): void {
             if(!this.stationary) this.motion.update();
 
@@ -40,5 +43,12 @@ export class SmokeParticle extends RealParticle{
             // TODO: Convert world coords to screen coords using Canvas
             // TODO: Select the appropriate Smoke sprite
             console.error("getRenderData() not implemented");
+        }
+
+        /**
+         * Indicates whether this particle can cook Food.
+         */
+        public get canCookFood(): boolean {
+                return true;
         }
 }

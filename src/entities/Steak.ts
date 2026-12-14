@@ -6,6 +6,8 @@ import type { Render2DData } from "../graphics/Render2DData.js";
  * Represents a Food Entity that can be cooked by Smoke.
  */
 export class Steak extends Food {
+        private static readonly MAX_COOK_HP: number = 180;
+        private static readonly COOK_HP_PER_STAGE: number = 20;
         private cookHp: number;
         private sprites: Sprite[];
 
@@ -35,7 +37,7 @@ export class Steak extends Food {
          * @param o the object Steak interacts with.
          */
         public interact(o: object): void {
-                // TODO: Handle interactions with compatible SmokeParticles.
+                if ("canCookFood" in o && o.canCookFood == true) this.increaseCookHp();
         }
 
         /**
@@ -46,5 +48,20 @@ export class Steak extends Food {
                 // TODO: Select the appropriate cooking-stage sprite.
                 // TODO: Convert world coordinates to screen coordinates.
                 console.error("getRenderData() not implemented");
+        }
+
+        /**
+         * Determines the current cooking stage.
+         * @returns The cooking sprite index (0-8).
+         */
+        private getCookingStage(): number {
+            return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8);
+        }
+
+        /**
+         * Increases cooking exposure without exceeding the maximum.
+         */
+        private increaseCookHp(): void {
+                if (this.cookHp < Steak.MAX_COOK_HP) this.cookHp++;
         }
 }

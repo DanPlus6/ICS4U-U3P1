@@ -38,11 +38,4 @@ export abstract class RealParticle implements Renderable{
         public isExpired(): boolean {
                 return this.life <= 0;
         }
-
-        /**
-         * Decreases the remaining lifetime by one tick.
-         */
-        protected decreaseLife(): void {
-                if (this.life > 0) this.life--;
-        }
 }
