@@ -24,13 +24,13 @@ export let mouseY: number;
  * @param act player action to query for
  * @returns `true` if a valid key for requested action is pressed else `false`
  */
-export function isActive(act: IptAction): boolean {
+export function isActionActive(act: IptAction): boolean {
         return bindings[act].some((k: string) => kState.get(k));
 }
 /** get mouse pageX location */
-export const mx = (): number => mouseX;
+export const getMouseX = (): number => mouseX;
 /** get mouse pageY location */
-export const my = (): number => mouseY;
+export const getMouseY = (): number => mouseY;
 
 
 // ================ Hooks ================
