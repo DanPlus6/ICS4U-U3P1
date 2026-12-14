@@ -1,4 +1,5 @@
-import type { Render2DData } from "../graphics/Render2DData.js";
+import { Render2DData } from "../graphics/Render2DData.js";
+import type { Sprite } from "../graphics/Sprite.js";
 import type { Vec2 } from "../utils/Vec2.js";
 import { RealParticle } from "./RealParticle.js";
 
@@ -12,18 +13,18 @@ export class SmokeParticle extends RealParticle{
          * @param life the remaining lifetime in simulation ticks.
          * @param sprites the available smoke sprites.
          */
-        constructor(position: Vec2, velocity: Vec2, life: number, sprites: Sprite[]){
-            super(position, velocity, life, sprites);
-            this.stationary = false;
+        constructor(position: Vec2, velocity: Vec2, life: number, sprites: [Sprite, ...Sprite[]]){
+                super(position, velocity, life, sprites);
+                this.stationary = false;
         }
 
         /**
          * Updates Smoke movement and remaining lifetime.
          */
         public update(): void {
-            if(!this.stationary) this.motion.update();
+                if(!this.stationary) this.motion.update();
 
-            this.decreaseLife();
+                this.decreaseLife();
         }
 
         /**
@@ -31,8 +32,8 @@ export class SmokeParticle extends RealParticle{
          * @param o the object Smoke interacts with.
          */
         public interact(o: object): void {
-            if (this.stationary) return;
-            if ("blocksParticles" in o && o.blocksParticles == true) this.stationary = true;
+                if (this.stationary) return;
+                if ("blocksParticles" in o && o.blocksParticles == true) this.stationary = true;
         }
 
         /**
@@ -40,9 +41,13 @@ export class SmokeParticle extends RealParticle{
          * @returns the data required to render this particle.
          */
         public getRenderData(): Render2DData {
-            // TODO: Convert world coords to screen coords using Canvas
-            // TODO: Select the appropriate Smoke sprite
-            console.error("getRenderData() not implemented");
+                const position: Vec2 = this.motion.getPosition();
+                const sprite: Sprite = this.sprites[0];
+                // TODO: Convert world coords to screen coords using Canvas
+                // TODO: Select the appropriate Smoke sprite
+                console.error("getRenderData() not implemented");
+
+                return new Render2DData(position.x, position.y, 0, sprite);
         }
 
         /**

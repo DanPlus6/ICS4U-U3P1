@@ -1,6 +1,13 @@
 import { Food } from "./Food.js";
 import type { Sprite } from "../graphics/Sprite.js";
-import type { Render2DData } from "../graphics/Render2DData.js";
+import { Render2DData } from "../graphics/Render2DData.js";
+
+
+type CookingSprites = [
+        Sprite, Sprite, Sprite,
+        Sprite, Sprite, Sprite,
+        Sprite, Sprite, Sprite
+];
 
 /**
  * Represents a Food Entity that can be cooked by Smoke.
@@ -10,7 +17,7 @@ export class Steak extends Food {
         private static readonly COOK_HP_PER_STAGE: number = 20;
         private static readonly EMIT_INTERVAL: number = 5;
         private cookHp: number;
-        private sprites: Sprite[];
+        private sprites: CookingSprites;
         private emitTimer: number;
         private exposed: boolean;
 
@@ -24,7 +31,7 @@ export class Steak extends Food {
                 super(worldX, worldY);
 
                 this.cookHp = 0;
-                this.sprites = [...sprites];
+                this.sprites = [...sprites] as CookingSprites;
                 this.emitTimer = 0;
                 this.exposed = false;
         }
@@ -65,10 +72,13 @@ export class Steak extends Food {
          * Provides the rendering information for Steak.
          * @returns The data required to render Steak.
          */
-        public getRenderData(): Render2DData {
-                // TODO: Select the appropriate cooking-stage sprite.
-                // TODO: Convert world coordinates to screen coordinates.
-                console.error("getRenderData() not implemented");
+        public override getRenderData(): Render2DData {
+                const sprite: Sprite = this.sprites[this.getCookingStage()] ?? this.sprites[0];
+
+                // TODO: Convert world coordinates to screen coordinates using Canvas.
+                // TODO: Apply viewport-relative rendering dimensions.
+
+                return new Render2DData(this.worldX, this.worldY, 0, sprite);
         }
 
         /**

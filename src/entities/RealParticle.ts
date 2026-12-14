@@ -6,7 +6,7 @@ import { Kinematic2D } from "./Kinematic2D.js";
 
 export abstract class RealParticle implements Renderable{
         protected life: number;
-        protected sprites: Sprite[];
+        protected sprites: [Sprite, ...Sprite[]];
         protected motion: Kinematic2D;
 
         /**
@@ -16,9 +16,9 @@ export abstract class RealParticle implements Renderable{
          * @param life the remaining lifetime in simulation ticks.
          * @param sprites the available particle sprites.
          */
-        constructor (position: Vec2, velocity: Vec2, life: number, sprites: Sprite[]){
+        constructor (position: Vec2, velocity: Vec2, life: number, sprites: [Sprite, ...Sprite[]]){
                 this.life = life;
-                this.sprites = [...sprites];
+                this.sprites = [sprites[0], ...sprites.slice(1)];
                 this.motion = new Kinematic2D(position, velocity);
         }
         public abstract update(): void;
@@ -37,5 +37,12 @@ export abstract class RealParticle implements Renderable{
          */
         public isExpired(): boolean {
                 return this.life <= 0;
+        }
+
+        /**
+         * Decreases the remaining lifetime by one tick.
+         */
+        protected decreaseLife(): void {
+                if (this.life > 0) this.life--;
         }
 }
