@@ -8,9 +8,9 @@ export abstract class Particle implements Renderable{
         protected sprites: Sprite[];
 
         constructor(life: number, sprites: Sprite[]){
-            this.life= life;
-            this.alpha= 1;
-            this.sprites = [...sprites];
+                this.life= life;
+                this.alpha= 1;
+                this.sprites = [...sprites];
         }
 
         public abstract update(): void;

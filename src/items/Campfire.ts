@@ -1,7 +1,7 @@
 import { Block } from "../entities/Block.js";
 import type { Sprite } from "../graphics/Sprite.js";
 
-export class Campfire extends Food {
+export class Campfire extends Block {
     private active: boolean;
     private frame: number;
     private tickCount: number;
@@ -34,7 +34,11 @@ export class Campfire extends Food {
     }
 
     private emitSmoke(): void{
-        
+
+    }
+
+    public override get blocksSmoke(): boolean {
+            return true;
     }
     
 }
