@@ -1,61 +1,48 @@
 export abstract class Entity {
-    protected _x: number;
-    protected _y: number;
+    protected worldX: number;
+    protected worldY: number;
 
-    protected _spd: number;
-    protected theta: number;
+    protected active: boolean;
+    protected dragging: boolean;
 
-    protected _vx: number;
-    protected _vy: number;
-
-    protected _dsX: number;
-    protected _dsY: number;
 
     /**
-     * An `Entity` is a `GameElement` that exists in the "real-space layer,"
-     * able to interact with other `GameElement`s
-     * @param x
-     * @param y
-     * @param spd
+     * Creates an Entity at the specified world coordinates.
+     * @param worldX the initial horizontal world position.
+     * @param worldY the intiial vertical world position.
      */
-    constructor(x: number, y: number, spd: number) {
-        this._x = x; this._dsX = x;
-        this._y = y; this._dsY = y;
+    constructor(worldX: number, worldY: number){
+        this.worldX = worldX;
+        this.worldY = worldY;
 
-        this._spd = spd;
-        this.theta = 0;
-
-        this._vx = 0;
-        this._vy = 0;
+        this.active = true;
+        this.dragging = false;
     }
 
-    /** set real-space destination location for the Entity to move to */
-    public setDs(x: number, y: number): void {
-        this._dsX = x;
-        this._dsY = y;
+    public abstract update(): void;
+    public abstract interact(o: object): void;
+
+    /**
+     * Updates the Entity's position while it is being dragged.
+     */
+    public drag(x: number, y: number): void{
+        this.worldX = x;
+        this.worldY = y;
+        this.dragging = true;
     }
 
     /**
-     * Entrypoint method for the Entity that is called each game tick/update
-     * For example, a movable entity's location may have to move each tick
-     * based on its velocity
-     *
-     * This CAN and SHOULD be overridden by child classes
+     * Ends the Entity's dragging state.
      */
-    public update(): void {
-        if (this._x == this._dsX && this._y == this._dsY) return;
+    public drop(): void {
+        this.dragging = false;
+    }
 
-        const distX: number = this._x - this._dsX;
-        const distY: number = this._y - this._dsY;
-
-        this.theta = Math.atan2(distY, distX);
-
-        this._x += this._vx;
-        this._y += this._vy;
-
-        if (this._x >= this._dsX && this._y >= this._dsY) {
-            this._x = this._dsX;
-            this._y = this._dsY;
-        }
+    /**
+     * Resets shared Entity state for reuse.
+     */
+    public reset(): void {
+        this.active = false;
+        this.dragging = false;
     }
 }
