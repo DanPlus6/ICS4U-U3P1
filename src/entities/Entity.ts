@@ -1,4 +1,7 @@
-export abstract class Entity {
+import type { Render2DData } from "../graphics/Render2DData.js";
+import type { Renderable } from "../graphics/Renderable.js";
+
+export abstract class Entity implements Renderable{
         protected worldX: number;
         protected worldY: number;
 
@@ -45,4 +48,6 @@ export abstract class Entity {
                 this.active = false;
                 this.dragging = false;
         }
+
+        public abstract getRenderData(): Render2DData;
 }

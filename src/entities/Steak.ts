@@ -8,8 +8,11 @@ import type { Render2DData } from "../graphics/Render2DData.js";
 export class Steak extends Food {
         private static readonly MAX_COOK_HP: number = 180;
         private static readonly COOK_HP_PER_STAGE: number = 20;
+        private static readonly EMIT_INTERVAL: number = 5;
         private cookHp: number;
         private sprites: Sprite[];
+        private emitTimer: number;
+        private exposed: boolean;
 
         /**
          * Creates a Steak at the specified world coordinates.
@@ -22,14 +25,27 @@ export class Steak extends Food {
 
                 this.cookHp = 0;
                 this.sprites = [...sprites];
+                this.emitTimer = 0;
+                this.exposed = false;
         }
 
         /**
          * Updates cooking progression and visual particle emission.
          */
         public update(): void {
-                // TODO: Update cooking progression.
-                // TODO: Emit CookingParticles while cooking.
+                if (this.exposed){
+                        this.emitTimer++;
+
+                        if (this.emitTimer >= Steak.EMIT_INTERVAL){
+                                this.emitCookingParticle();
+                                this.emitTimer = 0;
+                        }
+                }
+                else{
+                        this.emitTimer = 0;
+                }
+
+                this.exposed = false;
         }
 
         /**
@@ -37,7 +53,12 @@ export class Steak extends Food {
          * @param o the object Steak interacts with.
          */
         public interact(o: object): void {
-                if ("canCookFood" in o && o.canCookFood == true) this.increaseCookHp();
+                if ("canCookFood" in o && o.canCookFood == true){
+                        if (this.cookHp < Steak.MAX_COOK_HP){
+                                this.increaseCookHp();
+                                this.exposed = true;
+                        }
+                }
         }
 
         /**
@@ -55,7 +76,7 @@ export class Steak extends Food {
          * @returns The cooking sprite index (0-8).
          */
         private getCookingStage(): number {
-            return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8);
+                return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8);
         }
 
         /**
@@ -63,5 +84,13 @@ export class Steak extends Food {
          */
         private increaseCookHp(): void {
                 if (this.cookHp < Steak.MAX_COOK_HP) this.cookHp++;
+        }
+
+        /**
+         * Requests a CookingParticle from ParticleManager.
+         */
+        private emitCookingParticle(): void {
+                // TODO: Request a CookingParticle from ParticleManager.
+                // TODO: Pass Steak's current position and cooking stage.
         }
 }
