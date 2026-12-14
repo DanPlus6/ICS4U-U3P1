@@ -1,15 +1,20 @@
+import type { Collideable } from "../entities/Collideable.ts";
 import { Item } from "./Item.ts";
 
-export class ToolItem extends Item{
+export class ToolItem extends Item implements Collideable{
         /** The original x coordinate */
         protected ogX: number;
         /** The original y coordinate */
         protected ogY: number;
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+        colliding: boolean;
         /** If the item is being held */
         protected held: boolean;
         /** If the item is over the canvas */
         protected overCanvas: boolean;
-
         /**
          * Creates the ToolItem object
          * @param x The x coordinate of the item
@@ -17,11 +22,23 @@ export class ToolItem extends Item{
          * @param name The name of the item
          */
         public constructor(x: number, y: number, name: string) {
-                super(x, y, name);
+                super(name);
                 this.ogX = x;
                 this.ogY = y;
         }
-                
+    checkCollison(obj: Collideable): void {
+        if (this.x >= obj.x && this.x <= obj.x + obj.width && this.y >= obj.y && this.y <= obj.y + obj.height){
+            this.colliding = true;
+        }
+        else {
+            this.colliding = false;
+        }
+    }
+    getBounds(): number[] {
+        let hitbox: number[] = [this.x, this.y, this.x + this.width, this.y + this.height];
+        return hitbox;
+    }
+
         /**
          * Updates when the item is released
          */

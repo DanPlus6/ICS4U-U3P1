@@ -1,8 +1,5 @@
+//Creates an item class
 export class Item{
-        /** The x coordinate of the item */
-        protected x: number;
-        /** The y coordinate of the item */
-        protected y: number;
         /** The name of the item */
         protected name: string;
         /** Check if the item is currently being dragged */
@@ -10,13 +7,9 @@ export class Item{
 
         /**
          * Creates the item object
-         * @param x The x coordinate of the item
-         * @param y The y coordinate of the item
          * @param name The name of the item
          */
-        protected constructor(x: number, y: number, name: string){
-                this.x = x;
-                this.y = y;
+        protected constructor(name: string){
                 this.name = name;
         }
 
@@ -27,7 +20,5 @@ export class Item{
          */
         public drag(x: number, y: number): void{
                 this.dragging = true;
-                this.x = x;
-                this.y = y;
         }
 }
