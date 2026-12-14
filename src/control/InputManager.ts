@@ -26,8 +26,8 @@ const mU = () => kState.set('mouseup', false);
 export function attach() {
         window.addEventListener('blur',clr);
 
-        window.addEventListener('keydown', kD);
-        window.addEventListener('keyup', kU);
+        document.addEventListener('keydown', kD);
+        document.addEventListener('keyup', kU);
         RenderManager.inst().cv.addEventListener('mousedown', mD);
         RenderManager.inst().cv.addEventListener('mouseup', mU);
 }
@@ -36,8 +36,8 @@ export function attach() {
 export function unattach() {
         window.addEventListener('blur',clr);
 
-        window.removeEventListener('keydown', kD);
-        window.removeEventListener('keyup', kU);
+        document.removeEventListener('keydown', kD);
+        document.removeEventListener('keyup', kU);
         RenderManager.inst().cv.removeEventListener('mousedown', mD);
         RenderManager.inst().cv.addEventListener('mouseup', mU);
 }
