@@ -2,9 +2,9 @@ import { Item } from "./Item.js";
 
 export abstract class SpawnItem extends Item{
     /** Updates when the item is dropped */
-    public drop(x, y){
+    public drop(x: number, y: number){
         this.dragging = false;
-        this.spawn(x,y);    
+        this.spawn(x, y);    
     }
-    abstract spawn(x,y): void;
+    abstract spawn(x: number, y: number): void;
 }
