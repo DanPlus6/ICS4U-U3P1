@@ -1,61 +1,70 @@
 export abstract class Entity {
+    /** real-space x coordinate */
     protected _x: number;
+    /** real-space y coordinate */
     protected _y: number;
 
+    /** real-space movement speed */
     protected _spd: number;
+    /** movement direction in **radians** */
     protected theta: number;
 
+    /** effective horizontal real-space velocity */
     protected _vx: number;
+    /** effective vertical real-space velocity */
     protected _vy: number;
 
-    protected _dsX: number;
-    protected _dsY: number;
+    /** real-space destination x coordinate */
+    protected _dstX: number;
+    /** real-space destination y coordinate */
+    protected _dstY: number;
 
     /**
-     * An `Entity` is a `GameElement` that exists in the "real-space layer,"
-     * able to interact with other `GameElement`s
-     * @param x
-     * @param y
-     * @param spd
+     * An `Entity` is a 'game element' that exists in the "real-space layer,"
+     * able to interact with other 'game elements'
+     *
+     * @param x starting x coordinate
+     * @param y starting y coordinate
+     * @param speed speed (constant) (scalar; positive int)
      */
-    constructor(x: number, y: number, spd: number) {
-        this._x = x; this._dsX = x;
-        this._y = y; this._dsY = y;
+    constructor(x: number, y: number, speed: number) {
+        this._x = x; this._dstX = x;
+        this._y = y; this._dstY = y;
 
-        this._spd = spd;
+        this._spd = speed;
         this.theta = 0;
 
         this._vx = 0;
         this._vy = 0;
     }
 
-    /** set real-space destination location for the Entity to move to */
-    public setDs(x: number, y: number): void {
-        this._dsX = x;
-        this._dsY = y;
+    /** set real-space destination location to move to */
+    public setDst(x: number, y: number): void {
+        this._dstX = x;
+        this._dstY = y;
+
+        const dX: number = this._x - this._dstX;
+        const dY: number = this._y - this._dstY;
+
+        this.theta = Math.atan2(dY, dX);
+        this._vx = this._spd * Math.cos(this.theta);
+        this._vy = this._spd * Math.sin(this.theta);
     }
 
     /**
-     * Entrypoint method for the Entity that is called each game tick/update
-     * For example, a movable entity's location may have to move each tick
-     * based on its velocity
+     * Entrypoint method called each game tick by `GameLoop` to update the entity
      *
-     * This CAN and SHOULD be overridden by child classes
+     * Example: movable entity's location updates each tick based on its velocity
+     *
+     * This can and should usually be overridden by child classes
      */
     public update(): void {
-        if (this._x == this._dsX && this._y == this._dsY) return;
-
-        const distX: number = this._x - this._dsX;
-        const distY: number = this._y - this._dsY;
-
-        this.theta = Math.atan2(distY, distX);
-
         this._x += this._vx;
         this._y += this._vy;
 
-        if (this._x >= this._dsX && this._y >= this._dsY) {
-            this._x = this._dsX;
-            this._y = this._dsY;
+        if (this._x >= this._dstX && this._y >= this._dstY) {
+            this._vx = 0;
+            this._vy = 0;
         }
     }
 }
