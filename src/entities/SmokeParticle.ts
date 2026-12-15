@@ -13,17 +13,16 @@ export class SmokeParticle extends RealParticle {
          * @param vy initial vertical velocity.
          * @param life remaining lifetime in simulation ticks.
          * @param sprites available Smoke sprites.
+         * @param zIdx rendering priority.
          */
         constructor(x: number, y: number, vx: number, vy: number, life: number, sprites: [Sprite, ...Sprite[]], zIdx: number = 0){
                 super(x,y,vx,vy, life, sprites, zIdx);
                 this.stationary = false;
         }
 
-        /**
-         * Updates Smoke movement and remaining lifetime.
-         */
+        /** Updates Smoke movement and remaining lifetime. */
         public override update(): void {
-                if(!this.stationary) this.motion.update();
+                if(!this.stationary) this.updateMotion();
 
                 this.decreaseLife();
         }
@@ -37,24 +36,12 @@ export class SmokeParticle extends RealParticle {
                 if ("blocksSmoke" in o && o.blocksSmoke == true) this.stopAt(this.motion.getX(), this.motion.getY());
         }
 
-        /**
-         * Provides the rendering information for Smoke
-         */
-        public override render(): void {
-                // TODO: Draw Smoke using its render-layer attributes
-                // TODO: select the appropraite Smoke sprite
-        }
-
-        /**
-         * Indicates whether this particle can cook Food.
-         */
+        /** Indicates whether this particle can cook Food. */
         public get canCookFood(): boolean {
                 return true;
         }
 
-        /**
-         * Indicates whether this particle has stopped moving.
-         */
+        /** Indicates whether this particle has stopped moving. */
         public get isStationary(): boolean {
                 return this.stationary;
         }
@@ -69,6 +56,9 @@ export class SmokeParticle extends RealParticle {
 
                 this.motion.setPosition(x, y);
                 this.motion.setVelocity(0,0);
+
+                this._rx = x;
+                this._ry = y;
 
                 this.stationary = true;
                 this.life = SmokeParticle.STATIONARY_LIFE;

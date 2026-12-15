@@ -1,4 +1,3 @@
-import type { Render2DData } from "../graphics/Render2DData.js";
 import type { Renderable } from "../graphics/Renderable.js";
 import type { Sprite } from "../graphics/Sprite.js";
 import { Kinematic2D } from "./Kinematic2D.js";
@@ -7,6 +6,12 @@ export abstract class RealParticle implements Renderable{
         protected life: number;
         protected sprites: [Sprite, ...Sprite[]];
         protected motion: Kinematic2D;
+
+        protected _rx: number;
+        protected _ry: number;
+        protected _rt: number;
+        protected _rw: number;
+        protected _rh: number;
         protected _zIdx: number;
 
 
@@ -19,42 +24,79 @@ export abstract class RealParticle implements Renderable{
          * @param life remaining lifetime in simulation ticks.
          * @param sprites available particle sprites.
          * @param zIdx rendering priority.
+         * @param rw render width as a viewport fraction.
+         * @param rh render height as a viewport fraction.
          */
-        constructor (x: number, y: number, vx: number, vy: number, life: number, sprites: [Sprite, ...Sprite[]], zIdx: number = 0){
+        constructor (x: number, y: number, vx: number, vy: number, life: number, sprites: [Sprite, ...Sprite[]], zIdx: number = 0, rw: number = 1 / 100, rh: number = 1 / 100){
                 this.life = life;
                 this.sprites = [sprites[0], ...sprites.slice(1)];
                 this.motion = new Kinematic2D(x,y,vx,vy);
+
+                this._rx = x;
+                this._ry = y;
+                this._rt = 0;
+                this._rw = rw;
+                this._rh = rh;
                 this._zIdx = zIdx;
         }
 
         public abstract update(): void;
         public abstract interact(o: object): void;
-        public abstract render(): void;
+       
+        /** Gets the sprite representing the particle's current appearance. */
+        public get sprite(): Sprite {
+                return this.sprites[0];
+        }
 
-        /**
-         * Returns the rendering priority.
-         */
+        /** Gets the sprite's horizontal render-layer coordinate. */
+        public get rx(): number {
+                return this._rx;
+        }
+        
+        /** Gets the sprite's vertical render-layer coordinate. */
+        public get ry(): number {
+                return this._ry;
+        }
+
+        /** Gets the sprite's render width as a viewport fraction. */
+        public get rt(): number {
+                return this._rt;
+        }
+
+        /** Gets the sprite's render height as a viewport fraction. */
+        public get rw(): number {
+                return this._rw;
+        }
+
+        /** Gets the sprite's render-layer rotation angle in radians. */
+        public get rh(): number {
+                return this._rh;
+        }
+
+        /** Gets the rendering priority of the object. */
         public get zIdx(): number {
                 return this._zIdx;
         }
 
-        /**
-         * Returns the remaining particle lifetime.
-         */
+        /** Updates particle movement and render position. */
+        protected updateMotion(): void {
+                this.motion.update();
+
+                this._rx = this.motion.getX();
+                this._ry = this.motion.getY();
+        }
+
+        /** Returns the remaining particle lifetime. */
         public getLife(): number {
                 return this.life;
         }
 
-        /**
-         * Checks whether the particle has expired.
-         */
+        /** Checks whether the particle has expired. */
         public isExpired(): boolean {
                 return this.life <= 0;
         }
 
-        /**
-         * Decreases the remaining lifetime by one tick.
-         */
+        /** Decreases the remaining lifetime by one tick. */
         protected decreaseLife(): void {
                 if (this.life > 0) this.life--;
         }

@@ -21,16 +21,12 @@ export class CookingParticle extends Particle {
                 this.cookingStage = cookingStage;
         }
 
-        /**
-         * Updates the visual particle.
-         */
+        /** Updates the visual particle. */
         public override update(): void {
                 this.decreaseLife();
         }
 
-        /**
-         * Provides the rendering information for this particle.
-         */
+        /** Provides the rendering information for this particle. */
         public override get sprite(): Sprite {
                 return this.sprites[this.cookingStage] ?? this.sprites[0];
         }

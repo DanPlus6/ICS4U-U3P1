@@ -6,6 +6,8 @@ import type { Sprite } from "../graphics/Sprite.js";
 export abstract class RenderableEntity extends Entity implements Renderable {
         protected _rx: number;
         protected _ry: number;
+        private _rxOffset: number;
+        private _ryOffset: number;
         protected _rt: number;
 
         protected _rw: number;
@@ -34,33 +36,53 @@ export abstract class RenderableEntity extends Entity implements Renderable {
                 this._rw = rw;
                 this._rh = rh;
                 this._zIdx = zIdx;
+
+                this._rxOffset = rx - x;
+                this._ryOffset = ry - y;
         }
 
+        /** Gets the sprite's horizontal render-layer coordinate. */
         public get rx(): number {
                 return this._rx;
         }
-
+        
+        /** Gets the sprite's vertical render-layer coordinate. */
         public get ry(): number {
                 return this._ry;
         }
-
+        
+        /** Gets the sprite's render width as a viewport fraction. */
         public get rw(): number {
                 return this._rw;
         }
 
+        /** Gets the sprite's render height as a viewport fraction. */
         public get rh(): number {
                 return this._rh;
         }
 
+        /** Gets the sprite's render-layer rotation angle in radians. */
         public get rt(): number {
                 return this._rt;
         }
 
-        /** Returns the rendering priority. */
+        /** Gets the rendering priority of the object. */
         public get zIdx(): number {
                 return this._zIdx;
         }
 
-        /** Renders the Entity. */
+        /** Gets the sprite representing the Entity's current appearance. */
         public abstract get sprite(): Sprite;
+
+        /** Synchronizes the render position with the real-space position. */
+        protected syncRenderPosition(): void {
+                this._rx = this.worldX + this._rxOffset;
+                this._ry = this.worldY + this._ryOffset;
+        }
+
+        /** Updates real-space and render-space positions while dragging. */
+        public override drag(x: number, y: number): void {
+                super.drag(x, y);
+                this.syncRenderPosition();
+        }
 }

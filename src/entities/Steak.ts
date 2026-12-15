@@ -28,7 +28,7 @@ export class Steak extends Food {
          * @param worldY the initial vertical world position.
          * @param sprites the nine cooking-stage sprites.
          */
-        constructor(worldX: number, worldY: number, speed: number, sprites: [Sprite, ...Sprite[]], zIdx: number) {
+        constructor(worldX: number, worldY: number, speed: number, sprites: CookingSprites, zIdx: number) {
                 super(worldX, worldY, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
 
                 this.cookHp = 0;
@@ -37,9 +37,7 @@ export class Steak extends Food {
                 this.exposed = false;
         }
 
-        /**
-         * Updates cooking progression and visual particle emission.
-         */
+        /** Updates cooking progression and visual particle emission. */
         public override update(): void {
                 if (this.exposed){
                         this.emitTimer++;
@@ -69,14 +67,9 @@ export class Steak extends Food {
                 }
         }
 
-        /**
-         * Provides the rendering information for Steak.
-         */
-        public override render(): void {
-                const sprite: Sprite = this.sprites[this.getCookingStage()] ?? this.sprites[0];
-
-                // TODO: Draw sprite using render-layer coords and dims.
-
+        /** Returns the sprite corresponding to Steak's cooking stage. */
+        public override get sprite(): Sprite {
+                return this.sprites[this.getCookingStage()] ?? this.sprites[0];
         }
 
         /**
@@ -87,16 +80,12 @@ export class Steak extends Food {
                 return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8);
         }
 
-        /**
-         * Increases cooking exposure without exceeding the maximum.
-         */
+        /** Increases cooking exposure without exceeding the maximum. */
         private increaseCookHp(): void {
                 if (this.cookHp < Steak.MAX_COOK_HP) this.cookHp++;
         }
 
-        /**
-         * Requests a CookingParticle from ParticleManager.
-         */
+        /** Requests a CookingParticle from ParticleManager. */
         private emitCookingParticle(): void {
                 // TODO: Request a CookingParticle from ParticleManager.
                 // TODO: Pass Steak's current position and cooking stage.

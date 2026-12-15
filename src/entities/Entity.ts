@@ -14,7 +14,7 @@ export abstract class Entity implements Updateable {
 
         protected _isDrag: boolean;
         protected active: boolean;
-        
+
         // ================ Main ================
         /**
          * An `Entity` is a 'game element' that exists in the "real-space layer,"
@@ -41,25 +41,27 @@ export abstract class Entity implements Updateable {
         public abstract update(): void;
         public abstract interact(o: object): void;
 
+        /** Gets the current horizontal world coordinate. */
         public get worldX(): number {
                 return this._x;
         }
 
+        /** Gets the current vertical world coordinate. */
         public get worldY(): number {
                 return this._y;
         }
 
+        /** Indicates whether the Entity is currently being dragged. */
         public get dragging(): boolean {
                 return this._isDrag;
         }
 
+        /** Indicates whether the Entity is currently active. */
         public get isActive(): boolean {
                 return this.active;
         }
 
-        /**
-         * Updates the Entity's position while it is being dragged.
-         */
+        /** Updates the Entity's position while it is being dragged. */
         public drag(x: number, y: number): void{
                 this._x = x;
                 this._y = y;
@@ -70,16 +72,12 @@ export abstract class Entity implements Updateable {
                 this._isDrag = true;
         }
 
-        /**
-         * Ends the Entity's dragging state.
-         */
+        /** Ends the Entity's dragging state. */
         public drop(): void {
                 this._isDrag = false;
         }
 
-        /**
-         * Resets shared Entity state for reuse.
-         */
+        /** Resets shared Entity state for reuse. */
         public reset(): void {
                 this.active = false;
                 this._isDrag = false;

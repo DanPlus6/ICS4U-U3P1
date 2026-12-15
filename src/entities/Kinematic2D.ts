@@ -21,9 +21,7 @@ export class Kinematic2D {
                 this.angle = Math.atan2(vy, vx);
         }
 
-        /**
-         * Advances the position according to the current velocity.
-         */
+        /** Advances the position according to the current velocity. */
         public update(): void {
                 this.x += this.vx;
                 this.y += this.vy;
@@ -45,25 +43,19 @@ export class Kinematic2D {
                 return this.vy;
         }
 
-        /**
-         * Returns the current movement angle in radians.
-         */
+        /** Returns the current movement angle in radians. */
         public getAngle(): number {
                 return this.angle;
         }
 
-        /**
-         * Changes the current position.
-         */
+        /** Changes the current position. */
         public setPosition(x: number, y: number): void {
                 this.x = x;
                 this.y = y;
 
         }
 
-        /**
-         * Changes velocity and recalculates the movement angle.
-         */
+        /** Changes velocity and recalculates the movement angle. */
         public setVelocity(vx: number, vy: number): void {
                 this.vx = vx;
                 this.vy = vy;

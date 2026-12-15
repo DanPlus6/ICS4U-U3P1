@@ -28,9 +28,7 @@ export class Campfire extends Block {
                 this.flameSprites = [...flameSprites];
         }
 
-        /**
-         * Ignites the Campfire
-         */
+        /** Ignites the Campfire. */
         public ignite(): void {
                 this.lit = true;
                 this.emitTimer = 0;
@@ -38,9 +36,7 @@ export class Campfire extends Block {
                 this.flameFrame = 0;
         }
 
-        /**
-         * Extinguishes the Campfire.
-         */
+        /** Extinguishes the Campfire. */
         public extinguish(): void {
                 this.lit = false;
                 this.emitTimer = 0;
@@ -48,9 +44,7 @@ export class Campfire extends Block {
                 this.flameFrame = 0;
         }
 
-        /**
-         * Updates flame animation and Smoke emission.
-         */
+        /** Updates flame animation and Smoke emission. */
         public override update(): void {
                 if (!this.lit) return;
 
@@ -64,9 +58,7 @@ export class Campfire extends Block {
                 }
         }
 
-        /**
-         * Advances the flame animation.
-         */
+        /** Advances the flame animation. */
         private updateFlame(): void {
                 if (this.flameSprites.length == 0) return;
 
@@ -83,9 +75,7 @@ export class Campfire extends Block {
                 }
         }
 
-        /**
-         * Requests a SmokeParticle from ParticleManager.
-         */
+        /** Requests a SmokeParticle from ParticleManager. */
         private emitSmoke(): void {
                 // TODO: Request a SmokeParticle from ParticleManager.
                 // TODO: Use the Campfire's current world position.
@@ -121,13 +111,8 @@ export class Campfire extends Block {
                 return sprite;
         }
 
-        /**
-         * Provides the rendering information for the Campfire.
-         */
-        public override render(): void {
-                const sprite: Sprite = this.getCurrentSprite();
-
-                // TODO: Coordinate world-to-screen conversion with Canvas.
-                // TODO: Apply viewport-relative rendering dimensions.
+        /** Get current sprite representing the Campfire's current state. */
+        public override get sprite(): Sprite {
+                return this.getCurrentSprite();
         }
 }
