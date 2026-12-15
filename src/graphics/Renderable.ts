@@ -12,6 +12,20 @@ export interface Renderable {
         get rh(): number;
         /** get render-layer/sprite rotation angle in **degrees** */
         get rt(): number;
-        
+        /** get render priority (similar to CSS z-index) */
+        get zIdx(): number;
+
         get sprite(): Sprite;
+
+        /**
+         * # TODO:
+         * A: keep render a method
+         * - each obj can provide custom instructions for rendering
+         * - violate responsibility
+         * 
+         * B: RenderManager renders but fetches data
+         * - how to handle custom instructions?
+         * - figure out what data to expose
+         */
+        render(): void;
 }
