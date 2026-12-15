@@ -39,7 +39,7 @@ export class Steak extends Food {
         /**
          * Updates cooking progression and visual particle emission.
          */
-        public update(): void {
+        public override update(): void {
                 if (this.exposed){
                         this.emitTimer++;
 
@@ -59,7 +59,7 @@ export class Steak extends Food {
          * Handles interactions with other simulation objects.
          * @param o the object Steak interacts with.
          */
-        public interact(o: object): void {
+        public override interact(o: object): void {
                 if ("canCookFood" in o && o.canCookFood == true){
                         if (this.cookHp < Steak.MAX_COOK_HP){
                                 this.increaseCookHp();

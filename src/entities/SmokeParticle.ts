@@ -21,7 +21,7 @@ export class SmokeParticle extends RealParticle{
         /**
          * Updates Smoke movement and remaining lifetime.
          */
-        public update(): void {
+        public override update(): void {
                 if(!this.stationary) this.motion.update();
 
                 this.decreaseLife();
@@ -33,14 +33,14 @@ export class SmokeParticle extends RealParticle{
          */
         public interact(o: object): void {
                 if (this.stationary) return;
-                if ("blocksParticles" in o && o.blocksParticles == true) this.stationary = true;
+                if ("blocksSmoke" in o && o.blocksSmoke == true) this.stationary = true;
         }
 
         /**
          * Provides the rendering information for Smoke
          * @returns the data required to render this particle.
          */
-        public getRenderData(): Render2DData {
+        public override getRenderData(): Render2DData {
                 const position: Vec2 = this.motion.getPosition();
                 const sprite: Sprite = this.sprites[0];
                 // TODO: Convert world coords to screen coords using Canvas

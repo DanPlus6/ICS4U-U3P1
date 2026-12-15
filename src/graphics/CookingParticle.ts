@@ -21,7 +21,7 @@ export class CookingParticle extends Particle {
         /**
          * Updates the visual particle.
          */
-        public update(): void {
+        public override update(): void {
                 this.decreaseLife();
         }
 
@@ -29,7 +29,7 @@ export class CookingParticle extends Particle {
          * Provides the rendering information for this particle.
          * @returns The data required to render this particle.
          */
-        public getRenderData(): Render2DData {
+        public override getRenderData(): Render2DData {
                 const sprite: Sprite | undefined = this.sprites[this.cookingStage] ?? this.sprites[0];
 
                 // TODO: Convert world coordinates to screen coordinates.
