@@ -8,9 +8,7 @@ type CookingSprites = [
         Sprite, Sprite, Sprite
 ];
 
-/**
- * Represents a Food Entity that can be cooked by Smoke.
- */
+/** Represents a Food Entity that can be cooked by Smoke. */
 export class Steak extends Food {
         private static readonly MAX_COOK_HP: number = 180;
         private static readonly COOK_HP_PER_STAGE: number = 20;

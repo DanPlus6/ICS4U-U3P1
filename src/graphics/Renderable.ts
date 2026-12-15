@@ -14,6 +14,8 @@ export interface Renderable {
         get rt(): number;
         /** get render priority (similar to CSS z-index) */
         get zIdx(): number;
+        /** get the visibility of the entity. */
+        get visibility(): boolean;
 
         get sprite(): Sprite;
 

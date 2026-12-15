@@ -1,5 +1,6 @@
 import type { Sprite } from "../graphics/Sprite.js";
 import { Block } from "./Block.js";
+import type { Flame } from "./Flame.js";
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
@@ -7,16 +8,20 @@ export class Campfire extends Block {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 30;
         private static readonly Z_IDX: number = 0;
+        private static readonly FLAME_OFFSET_X: number = 0;
+        private static readonly FLAME_OFFSET_Y: number = -20;
+        readonly visible: boolean;
         
         private emitTimer: number;
         private animTimer: number;
         private flameFrame: number;
         private lit: boolean;
 
+        private flame: Flame;
         private inactiveSprite: Sprite;
         private flameSprites: Sprite[];
 
-        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flameSprites: Sprite[]){
+        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flameSprites: Sprite[], flame: Flame){
                 super(worldX,worldY,speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
                 this.emitTimer = 0;
@@ -24,6 +29,7 @@ export class Campfire extends Block {
                 this.flameFrame = 0;
                 this.lit = false;
 
+                this.flame = flame;
                 this.inactiveSprite = inactiveSprite;
                 this.flameSprites = [...flameSprites];
         }
@@ -31,6 +37,7 @@ export class Campfire extends Block {
         /** Ignites the Campfire. */
         public ignite(): void {
                 this.lit = true;
+                this.flame.setLit(true);
                 this.emitTimer = 0;
                 this.animTimer = 0;
                 this.flameFrame = 0;
@@ -39,6 +46,7 @@ export class Campfire extends Block {
         /** Extinguishes the Campfire. */
         public extinguish(): void {
                 this.lit = false;
+                this.flame.setLit(false);
                 this.emitTimer = 0;
                 this.animTimer = 0;
                 this.flameFrame = 0;
@@ -46,6 +54,8 @@ export class Campfire extends Block {
 
         /** Updates flame animation and Smoke emission. */
         public override update(): void {
+                this.syncFlamePosition();
+
                 if (!this.lit) return;
 
                 this.updateFlame();
@@ -70,7 +80,7 @@ export class Campfire extends Block {
                         if (this.flameFrame >= this.flameSprites.length) {
                                 this.flameFrame = 0;
                         }
-
+                        this.flame.setFrame(this.flameFrame);
                         this.animTimer = 0;
                 }
         }
@@ -114,5 +124,16 @@ export class Campfire extends Block {
         /** Get current sprite representing the Campfire's current state. */
         public override get sprite(): Sprite {
                 return this.getCurrentSprite();
+        }
+
+        /** Sync the Flame positioning with the Campfire position.  */
+        private syncFlamePosition(): void {
+                this.flame.setPosition(this.worldX + Campfire.FLAME_OFFSET_X, this.worldY + Campfire.FLAME_OFFSET_Y);
+        }
+
+        /** Sync the Flame and Campfire positions when dragging the object.  */
+        public override drag(x: number, y: number): void {
+                super.drag(x,y);
+                this.syncFlamePosition();
         }
 }
