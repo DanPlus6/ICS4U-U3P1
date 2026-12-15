@@ -1,5 +1,6 @@
 import { Entity } from "./Entity.js";
 import type { Renderable } from "../graphics/Renderable.js";
+import type { Sprite } from "../graphics/Sprite.js";
 
 /** Base class for Entities that can be rendered.*/
 export abstract class RenderableEntity extends Entity implements Renderable {
@@ -32,8 +33,27 @@ export abstract class RenderableEntity extends Entity implements Renderable {
 
                 this._rw = rw;
                 this._rh = rh;
-
                 this._zIdx = zIdx;
+        }
+
+        public get rx(): number {
+                return this._rx;
+        }
+
+        public get ry(): number {
+                return this._ry;
+        }
+
+        public get rw(): number {
+                return this._rw;
+        }
+
+        public get rh(): number {
+                return this._rh;
+        }
+
+        public get rt(): number {
+                return this._rt;
         }
 
         /** Returns the rendering priority. */
@@ -42,5 +62,5 @@ export abstract class RenderableEntity extends Entity implements Renderable {
         }
 
         /** Renders the Entity. */
-        public abstract render(): void;
+        public abstract get sprite(): Sprite;
 }

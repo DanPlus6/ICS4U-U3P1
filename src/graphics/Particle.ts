@@ -1,4 +1,3 @@
-import type { Render2DData } from "./Render2DData.js";
 import type { Renderable } from "./Renderable.js";
 import type { Sprite } from "./Sprite.js";
 
@@ -40,7 +39,27 @@ export abstract class Particle implements Renderable{
         }
 
         public abstract update(): void;
-        public abstract render(): void;
+        public abstract get sprite(): Sprite;
+
+        public get rx(): number {
+                return this._rx;
+        }
+
+        public get ry(): number {
+                return this._ry;
+        }
+
+        public get rw(): number {
+                return this._rw;
+        }
+
+        public get rh(): number {
+                return this._rh;
+        }
+
+        public get rt(): number {
+                return this._rt;
+        }
 
         /**
          * Returns the rendering priority.
@@ -48,7 +67,7 @@ export abstract class Particle implements Renderable{
         public get zIdx(): number {
                 return this._zIdx;
         }
-        
+
         /**
          * Decreases the remaining lifetime by one tick.
          */

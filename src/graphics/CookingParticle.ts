@@ -31,10 +31,7 @@ export class CookingParticle extends Particle {
         /**
          * Provides the rendering information for this particle.
          */
-        public override render(): void {
-                const sprite: Sprite = this.sprites[this.cookingStage] ?? this.sprites[0];
-
-                // TODO: Draw sprite using render-layer attributes.
-                // TODO: Apply particle alpha.
+        public override get sprite(): Sprite {
+                return this.sprites[this.cookingStage] ?? this.sprites[0];
         }
 }

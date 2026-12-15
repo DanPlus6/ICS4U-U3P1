@@ -1,8 +1,12 @@
-/** Defines the contract for objects that can be rendered. */
-export interface Renderable {
-        /** Render priority of a renderable game element. */
-        readonly zIdx: number;
+import type { Sprite } from "./Sprite.js";
 
-        /** Renders the game element. */
-        render(): void;
+/** Defines the information required to render an object. */
+export interface Renderable {
+        readonly rx: number;
+        readonly ry: number;
+        readonly rw: number;
+        readonly rh: number;
+        readonly rt: number;
+        readonly zIdx: number;
+        readonly sprite: Sprite;
 }
