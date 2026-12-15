@@ -1,0 +1,9 @@
+PRIO=1 finalize design
+- create boilerplate files to follow design
+- update UML to follow design
+- never change design again 😭
+
+PRIO=3 update document
+- separate project document into multiple documents
+- revise project description doc
+- revise project architecture doc
