@@ -48,18 +48,38 @@ export class RenderManager {
         }
 
         /** private callback to re-render everything per frame */
-        private renderFrame(time: number): void {
+        private renderFrame(): void {
                 this.renderQueue.sort((a, b) => a.zIdx - b.zIdx);
                 this.renderQueue.forEach(gmElem => gmElem.render());
         }
 
-        // NOTE: we plan for the "View" layer and the actual "Game" layer to be separate
-        // actual "Game" layer runs on a standard time system of 20 TPS like Minecraft, and since light game
-        // there's no need to adjust TPS based on CPU load
-        // ISSUE: TPS and FPS desync, player may look like it's at x,y location but actually be at a,b location
-        // how do we remedy this?
-        // A: don't decouple "View" and "Game" layer, force everything to run based on FPS
-        // B: keep them decoupled
-        // C: use calculations to predict location (view-to-game or game-to-view)
-        // D: ignore the issue
+        /**
+         * clears the entire Canvas
+         * TODO: fully integrate with present system
+         * TODO: how to not clear constant ui such as inventory and world frames
+         */
+        public clear(): void {
+                if(this.ctx == null){
+                        console.error("Canvas context unavailable.");
+                        return;
+                }
+                this.ctx.clearRect(0, 0, this.element.width, this.element.height);
+        }
+
+        /**
+         * Draws a Renderable object onto the Canvas
+         * @param r the object to render
+         * 
+         * # TODO: fully merge with current system
+         */
+        public draw(r: Renderable): void {
+
+                if(this.ctx == null){
+                        console.error("Canvas context unavailable");
+                        return;
+                }
+
+
+                data.sprite.draw(this.ctx, data.screenX, data.screenY);
+        }
 }
