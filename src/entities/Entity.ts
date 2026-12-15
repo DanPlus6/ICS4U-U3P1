@@ -30,16 +30,23 @@ export abstract class Entity implements Updateable {
          */
         public update(): void {
                 this.move();
-                this.dragUpdate();
+                this.drag();
         }
 
 
-        // ================ Movement ================
+        // ================ Position ================
         /** real-space x coordinate */
         protected _x: number;
         /** real-space y coordinate */
         protected _y: number;
+
+        /** get entity real-space x coordinate */
+        public get x(): number { return this._x; }
+        /** get entity real-space y coordinate */
+        public get y(): number { return this._y; }
         
+        
+        // ================ Movement ================
         /** real-space movement speed */
         protected _spd: number;
         /** theta; real-space movement direction (**radians**) */
@@ -90,7 +97,7 @@ export abstract class Entity implements Updateable {
         public stopDrag(): void { this._isDrag = false; }
 
         /** Updates the Entity's position while it is being dragged */
-        protected dragUpdate(): void {
+        protected drag(): void {
                 if (this._isDrag) {
                         this._x = getMouseX();
                         this._y = getMouseY();
