@@ -1,9 +1,10 @@
 import { Render2DData } from "../graphics/Render2DData.js";
 import type { Sprite } from "../graphics/Sprite.js";
-import type { Vec2 } from "../utils/Vec2.js";
+import { Vec2 } from "../utils/Vec2.js";
 import { RealParticle } from "./RealParticle.js";
 
-export class SmokeParticle extends RealParticle{
+export class SmokeParticle extends RealParticle {
+        private static readonly STATIONARY_LIFE: number = 60;
         protected stationary: boolean;
 
         /**
@@ -33,7 +34,7 @@ export class SmokeParticle extends RealParticle{
          */
         public interact(o: object): void {
                 if (this.stationary) return;
-                if ("blocksSmoke" in o && o.blocksSmoke == true) this.stationary = true;
+                if ("blocksSmoke" in o && o.blocksSmoke == true) this.stopAt(this.motion.getPosition());
         }
 
         /**
@@ -55,5 +56,26 @@ export class SmokeParticle extends RealParticle{
          */
         public get canCookFood(): boolean {
                 return true;
+        }
+
+        /**
+         * Indicates whether this particle has stopped moving.
+         */
+        public get isStationary(): boolean {
+                return this.stationary;
+        }
+
+        /**
+         * Stops Smoke at the specified world position.
+         * @param position the position where Smoke becomes stationary.
+         */
+        public stopAt(position: Vec2): void {
+                if (this.stationary) return;
+
+                this.motion.setPosition(position);
+                this.motion.setVelocity(new Vec2(0, 0));
+
+                this.stationary = true;
+                this.life = SmokeParticle.STATIONARY_LIFE;
         }
 }
