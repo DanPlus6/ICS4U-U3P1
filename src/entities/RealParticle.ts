@@ -1,29 +1,42 @@
 import type { Render2DData } from "../graphics/Render2DData.js";
 import type { Renderable } from "../graphics/Renderable.js";
 import type { Sprite } from "../graphics/Sprite.js";
-import type { Vec2 } from "../utils/Vec2.js";
 import { Kinematic2D } from "./Kinematic2D.js";
 
 export abstract class RealParticle implements Renderable{
         protected life: number;
         protected sprites: [Sprite, ...Sprite[]];
         protected motion: Kinematic2D;
+        protected _zIdx: number;
+
 
         /**
          * Creates a simulation particle.
-         * @param position the initial world position.
-         * @param velocity the initial velocity.
-         * @param life the remaining lifetime in simulation ticks.
-         * @param sprites the available particle sprites.
+         * @param x initial horizontal world position.
+         * @param y initial vertical world position.
+         * @param vx initial horizontal velocity.
+         * @param vy initial vertical velocity.
+         * @param life remaining lifetime in simulation ticks.
+         * @param sprites available particle sprites.
+         * @param zIdx rendering priority.
          */
-        constructor (position: Vec2, velocity: Vec2, life: number, sprites: [Sprite, ...Sprite[]]){
+        constructor (x: number, y: number, vx: number, vy: number, life: number, sprites: [Sprite, ...Sprite[]], zIdx: number = 0){
                 this.life = life;
                 this.sprites = [sprites[0], ...sprites.slice(1)];
-                this.motion = new Kinematic2D(position, velocity);
+                this.motion = new Kinematic2D(x,y,vx,vy);
+                this._zIdx = zIdx;
         }
+
         public abstract update(): void;
         public abstract interact(o: object): void;
-        public abstract getRenderData(): Render2DData;
+        public abstract render(): void;
+
+        /**
+         * Returns the rendering priority.
+         */
+        public get zIdx(): number {
+                return this._zIdx;
+        }
 
         /**
          * Returns the remaining particle lifetime.

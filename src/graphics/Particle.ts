@@ -1,24 +1,54 @@
 import type { Render2DData } from "./Render2DData.js";
 import type { Renderable } from "./Renderable.js";
 import type { Sprite } from "./Sprite.js";
-import { Vec2 } from "../utils/Vec2.js";
 
 export abstract class Particle implements Renderable{
         protected life: number;
         protected alpha: number;
         protected sprites: [Sprite, ...Sprite[]];
-        protected position: Vec2;
 
-        constructor(position: Vec2, life: number, sprites: Sprite[]){
-                this.position = new Vec2(position.x, position.y);
-                this.life= life;
-                this.alpha= 1;
+        protected _rx: number;
+        protected _ry: number;
+        protected _rt: number;
+        protected _rw: number;
+        protected _rh: number;
+        protected _zIdx: number;
+
+
+        /**
+         * Creates a visual-only particle.
+         * @param x initial render-layer x coordinate.
+         * @param y initial render-layer y coordinate.
+         * @param life remaining lifetime in simulation ticks.
+         * @param sprites available particle sprites.
+         * @param rw render width as a viewport fraction.
+         * @param rh render height as a viewport fraction.
+         * @param zIdx rendering priority.
+         */
+        constructor(x: number, y: number, life: number, sprites: [Sprite, ...Sprite[]], rw: number, rh: number, zIdx: number = 0){
+                this._rx = x;
+                this._ry = y;
+                this._rt = 0;
+
+                this._rw = rw;
+                this._rh = rh;
+                this._zIdx = zIdx;
+
+                this.life = life;
+                this.alpha = 1;
                 this.sprites = [...sprites] as [Sprite, ...Sprite[]];
         }
 
         public abstract update(): void;
-        public abstract getRenderData(): Render2DData;
+        public abstract render(): void;
 
+        /**
+         * Returns the rendering priority.
+         */
+        public get zIdx(): number {
+                return this._zIdx;
+        }
+        
         /**
          * Decreases the remaining lifetime by one tick.
          */

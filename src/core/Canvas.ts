@@ -2,8 +2,11 @@
 
 import type { Renderable } from "../graphics/Renderable.js";
 import type { Render2DData } from "../graphics/Render2DData.js";
-import { Vec2 } from "../utils/Vec2.js";
 
+type CanvasPoint = {
+        x: number;
+        y: number;
+}
 /** Handles drawing and coordinate conversion for the simulation Canvas. */
 export class Canvas {
         private element: HTMLCanvasElement;
@@ -59,7 +62,7 @@ export class Canvas {
         public toScreen(x: number, y: number): Vec2 {
                 // TODO: Implement world-to-screen conversion.
                 console.error("toScreen() not implemented");
-                return new Vec2(x,y);
+                return { x: x, y: y};
         }
 
         /**
@@ -71,6 +74,6 @@ export class Canvas {
         public toWorld(x: number, y: number): Vec2 {
                 // TODO: Implement screen-to-world conversion.
                 console.error("toWorld() not implemented");
-                return new Vec2(x,y);
+                return { x: x, y: y};
         }
 }

@@ -1,11 +1,13 @@
-import { Render2DData } from "../graphics/Render2DData.js";
 import type { Sprite } from "../graphics/Sprite.js";
 import { Block } from "./Block.js";
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
         private static readonly ANIM_INTERVAL: number = 3;
-
+        private static readonly RENDER_WIDTH: number = 1 / 20;
+        private static readonly RENDER_HEIGHT: number = 1 / 30;
+        private static readonly Z_IDX: number = 0;
+        
         private emitTimer: number;
         private animTimer: number;
         private flameFrame: number;
@@ -14,8 +16,8 @@ export class Campfire extends Block {
         private inactiveSprite: Sprite;
         private flameSprites: Sprite[];
 
-        constructor(worldX: number, worldY: number, inactiveSprite: Sprite, flameSprites: Sprite[]){
-                super(worldX,worldY);
+        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flameSprites: Sprite[]){
+                super(worldX,worldY,speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
@@ -121,14 +123,11 @@ export class Campfire extends Block {
 
         /**
          * Provides the rendering information for the Campfire.
-         * @returns The data required to render the Campfire.
          */
-        public override getRenderData(): Render2DData {
+        public override render(): void {
                 const sprite: Sprite = this.getCurrentSprite();
 
                 // TODO: Coordinate world-to-screen conversion with Canvas.
                 // TODO: Apply viewport-relative rendering dimensions.
-
-                return new Render2DData(this.worldX, this.worldY, 0, sprite);
         }
 }

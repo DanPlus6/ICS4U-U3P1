@@ -2,6 +2,19 @@ import type { Updateable } from "../core/Updateable";
 import { getMouseX, getMouseY } from '../control/InputManager';
 
 export abstract class Entity implements Updateable {
+        protected _x: number;
+        protected _y: number;
+        protected _dstX: number;
+        protected _dstY: number;
+
+        protected _spd: number;
+        protected _th: number;
+        protected _vx: number;
+        protected _vy: number;
+
+        protected _isDrag: boolean;
+        protected active: boolean;
+        
         // ================ Main ================
         /**
          * An `Entity` is a 'game element' that exists in the "real-space layer,"
@@ -22,25 +35,46 @@ export abstract class Entity implements Updateable {
                 this._vy = 0;
 
                 this._isDrag = false;
+                this.active = true;
         }
 
         public abstract update(): void;
         public abstract interact(o: object): void;
 
+        public get worldX(): number {
+                return this._x;
+        }
+
+        public get worldY(): number {
+                return this._y;
+        }
+
+        public get dragging(): boolean {
+                return this._isDrag;
+        }
+
+        public get isActive(): boolean {
+                return this.active;
+        }
+
         /**
          * Updates the Entity's position while it is being dragged.
          */
         public drag(x: number, y: number): void{
-                this.worldX = x;
-                this.worldY = y;
-                this.dragging = true;
+                this._x = x;
+                this._y = y;
+
+                this._dstX = x;
+                this._dstY = y;
+
+                this._isDrag = true;
         }
 
         /**
          * Ends the Entity's dragging state.
          */
         public drop(): void {
-                this.dragging = false;
+                this._isDrag = false;
         }
 
         /**
@@ -48,6 +82,6 @@ export abstract class Entity implements Updateable {
          */
         public reset(): void {
                 this.active = false;
-                this.dragging = false;
+                this._isDrag = false;
         }
 }

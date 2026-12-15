@@ -19,10 +19,12 @@ export class Sprite {
          * @param ctx - Canvas rendering context
          * @param x - Horizontal screen position
          * @param y - Vertical screen position
+         * @param width the desired drawing width.
+         * @param height the desires drawing height.
          */
-        public draw(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-                const drawW: number = this.w > 0 ? this.w : this.img.naturalWidth;
-                const drawH: number = this.h > 0 ? this.h : this.img.naturalHeight;
+        public draw(ctx: CanvasRenderingContext2D, x: number, y: number, width?: number, height?: number): void {
+                const drawW: number = width != undefined && width > 0 ? width : (this.w > 0 ? this.w : this.img.naturalWidth);
+                const drawH: number = height != undefined && height > 0 ? height : (this.h > 0 ? this.h : this.img.naturalHeight);
 
                 if (!this.img.complete || drawW <= 0 || drawH <= 0) return;
 

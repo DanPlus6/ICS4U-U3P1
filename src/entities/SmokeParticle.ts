@@ -1,6 +1,4 @@
-import { Render2DData } from "../graphics/Render2DData.js";
 import type { Sprite } from "../graphics/Sprite.js";
-import { Vec2 } from "../utils/Vec2.js";
 import { RealParticle } from "./RealParticle.js";
 
 export class SmokeParticle extends RealParticle {
@@ -9,13 +7,15 @@ export class SmokeParticle extends RealParticle {
 
         /**
          * Create a SmokeParticle.
-         * @param position the initial world position.
-         * @param velocity the initial velocity.
-         * @param life the remaining lifetime in simulation ticks.
-         * @param sprites the available smoke sprites.
+         * @param x initial horizontal world position.
+         * @param y initial vertical world position.
+         * @param vx initial horizontal velocity.
+         * @param vy initial vertical velocity.
+         * @param life remaining lifetime in simulation ticks.
+         * @param sprites available Smoke sprites.
          */
-        constructor(position: Vec2, velocity: Vec2, life: number, sprites: [Sprite, ...Sprite[]]){
-                super(position, velocity, life, sprites);
+        constructor(x: number, y: number, vx: number, vy: number, life: number, sprites: [Sprite, ...Sprite[]], zIdx: number = 0){
+                super(x,y,vx,vy, life, sprites, zIdx);
                 this.stationary = false;
         }
 
@@ -34,21 +34,15 @@ export class SmokeParticle extends RealParticle {
          */
         public interact(o: object): void {
                 if (this.stationary) return;
-                if ("blocksSmoke" in o && o.blocksSmoke == true) this.stopAt(this.motion.getPosition());
+                if ("blocksSmoke" in o && o.blocksSmoke == true) this.stopAt(this.motion.getX(), this.motion.getY());
         }
 
         /**
          * Provides the rendering information for Smoke
-         * @returns the data required to render this particle.
          */
-        public override getRenderData(): Render2DData {
-                const position: Vec2 = this.motion.getPosition();
-                const sprite: Sprite = this.sprites[0];
-                // TODO: Convert world coords to screen coords using Canvas
-                // TODO: Select the appropriate Smoke sprite
-                console.error("getRenderData() not implemented");
-
-                return new Render2DData(position.x, position.y, 0, sprite);
+        public override render(): void {
+                // TODO: Draw Smoke using its render-layer attributes
+                // TODO: select the appropraite Smoke sprite
         }
 
         /**
@@ -67,13 +61,14 @@ export class SmokeParticle extends RealParticle {
 
         /**
          * Stops Smoke at the specified world position.
-         * @param position the position where Smoke becomes stationary.
+         * @param x horizontal stopping position.
+         * @param y vertical stopping position.
          */
-        public stopAt(position: Vec2): void {
+        public stopAt(x: number, y: number): void {
                 if (this.stationary) return;
 
-                this.motion.setPosition(position);
-                this.motion.setVelocity(new Vec2(0, 0));
+                this.motion.setPosition(x, y);
+                this.motion.setVelocity(0,0);
 
                 this.stationary = true;
                 this.life = SmokeParticle.STATIONARY_LIFE;

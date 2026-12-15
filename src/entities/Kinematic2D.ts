@@ -1,42 +1,48 @@
-import { Vec2 } from "../utils/Vec2.js"
-
 export class Kinematic2D {
-        private position: Vec2;
-        private velocity: Vec2;
+        private x: number;
+        private y: number;
+        private vx: number;
+        private vy: number;
         private angle: number;
 
         /**
          * Creates a 2D kinematic component.
-         * @param position the initial world position
-         * @param velocity the initial velocity
+         * @param x initial horizontal world position.
+         * @param y initial vertical world position.
+         * @param vx initial horizontal velocity.
+         * @param vy initial vertical velocity.
          */
-        constructor(position: Vec2, velocity: Vec2){
-                this.position = new Vec2 (position.x, position.y);
-                this.velocity = new Vec2 (velocity.x, velocity.y);
+        constructor(x: number, y: number, vx: number, vy: number){
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
 
-                this.angle = Math.atan2(velocity.y, velocity.x);
+                this.angle = Math.atan2(vy, vx);
         }
 
         /**
          * Advances the position according to the current velocity.
          */
         public update(): void {
-                this.position.x += this.velocity.x;
-                this.position.y += this.velocity.y;
+                this.x += this.vx;
+                this.y += this.vy;
         }
 
-        /**
-         * Returns a copy of the current position.
-         */
-        public getPosition(): Vec2 {
-                return new Vec2(this.position.x, this.position.y);
+        public getX(): number {
+                return this.x;
         }
 
-        /**
-         * Returns a copy of the current velocity.
-         */
-        public getVelocity(): Vec2 {
-                return new Vec2(this.velocity.x, this.velocity.y);
+        public getY(): number {
+                return this.y;
+        }
+
+        public getVelocityX(): number {
+                return this.vx;
+        }
+
+        public getVelocityY(): number {
+                return this.vy;
         }
 
         /**
@@ -49,15 +55,18 @@ export class Kinematic2D {
         /**
          * Changes the current position.
          */
-        public setPosition(position: Vec2): void {
-                this.position = new Vec2(position.x, position.y);
+        public setPosition(x: number, y: number): void {
+                this.x = x;
+                this.y = y;
+
         }
 
         /**
          * Changes velocity and recalculates the movement angle.
          */
-        public setVelocity(velocity: Vec2): void {
-                this.velocity = new Vec2(velocity.x, velocity.y);
-                this.angle = Math.atan2(velocity.y, velocity.x);
+        public setVelocity(vx: number, vy: number): void {
+                this.vx = vx;
+                this.vy = vy;
+                this.angle = Math.atan2(vy, vx);
         }
 }
