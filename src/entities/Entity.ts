@@ -1,5 +1,4 @@
 import type { Updateable } from "../core/Updateable";
-import { getMouseX, getMouseY } from '../control/InputManager';
 
 export abstract class Entity implements Updateable {
         protected _x: number;
