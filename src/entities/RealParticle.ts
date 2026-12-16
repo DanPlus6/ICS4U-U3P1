@@ -47,17 +47,25 @@ export abstract class RealParticle implements Renderable{
         /** Gets the sprite representing the particle's current appearance. */
         public get sprite(): Sprite { return this.sprites[0]; }
 
-        /** Gets the sprite's horizontal render-layer coordinate. */
-        public get rx(): number { return this._rx; }
+        /** Gets the sprite's horizontal view-layer coordinate. */
+        public get rx(): number {
+                return this._rx;
+        }
         
-        /** Gets the sprite's vertical render-layer coordinate. */
-        public get ry(): number { return this._ry; }
+        /** Gets the sprite's vertical view-layer coordinate. */
+        public get ry(): number {
+                return this._ry;
+        }
 
-        /** Gets the sprite's render width as a viewport fraction. */
-        public get rw(): number { return this._rw; }
+        /** Gets the sprite's view-layer width as a viewport fraction. */
+        public get rw(): number {
+                return this._rw;
+        }
 
-        /** Gets the sprite's render height as a viewport fraction. */
-        public get rh(): number { return this._rh; }
+        /** Gets the sprite's view-layer height as a viewport fraction. */
+        public get rh(): number {
+                return this._rh;
+        }
 
         /** Gets the sprite's render-layer rotation angle in radians. */
         public get rt(): number { return this._rt; }

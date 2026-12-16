@@ -23,8 +23,8 @@ export abstract class RenderableEntity extends Entity implements Renderable {
          * @param rw render width as a viewport fraction.
          * @param rh render height as a viewport fraction.
          * @param zIdx rendering priority.
-         * @param rx initial render-layer x coordinate.
-         * @param ry initial render-layer y coordinate.
+         * @param rx initial view-layer x coordinate.
+         * @param ry initial view-layer y coordinate.
          */
         constructor(x: number, y: number, speed: number, rw: number, rh: number, zIdx: number, rx: number = x, ry: number = y) {
                 super(x, y, speed);

@@ -1,33 +1,34 @@
 import type { Sprite } from "./Sprite.js";
 
-/** Defines the information required to render an object. */
+/** contract for neccesary data and methods exposed for a renderable game element */
 export interface Renderable {
-        /** get render-layer x coordinate */
+        /** view-layer x coordinate */
         get rx(): number;
-        /** get render-layer y coordinate */
+        /** view-layer y coordinate */
         get ry(): number;
-        /** get render-layer/sprite width */
-        get rw(): number;
-        /** get render-layer/sprite height */
-        get rh(): number;
-        /** get render-layer/sprite rotation angle in **degrees** */
-        get rt(): number;
-        /** get render priority (similar to CSS z-index) */
-        get zIdx(): number;
-        /** get the visibility of the entity. */
-        get visibility(): boolean;
 
-        get sprite(): Sprite;
+        /** view-layer width */
+        get rw(): number;
+        /** view-layer height */
+        get rh(): number;
+        /** view-layer/sprite rotation angle in **degrees** */
+        get rt(): number;
+
+        /** view-layer color RGBA red value (0-255) */
+        get rcR(): number;
+        /** view-layer color RGBA green value (0-255) */
+        get rcG(): number;
+        /** view-layer color RGBA blue value (0-255) */
+        get rcB(): number;
+        /** view-layer RGBA alpha/opacity value (0.0-1.0) */
+        get rcA(): number;
+        
+        /** render priority (similar to CSS z-index) */
+        get rzIdx(): number;
 
         /**
-         * # TODO:
-         * A: keep render a method
-         * - each obj can provide custom instructions for rendering
-         * - violate responsibility
-         * 
-         * B: RenderManager renders but fetches data
-         * - how to handle custom instructions?
-         * - figure out what data to expose
+         * entrypoint method called by `RenderManager` to render the Renderable game element
+         * onto view-layer  
          */
-        render(): void;
+        render(ctx: CanvasRenderingContext2D): void;
 }
