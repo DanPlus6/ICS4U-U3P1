@@ -10,28 +10,28 @@ export class Campfire extends Block {
         private static readonly Z_IDX: number = 0;
         private static readonly FLAME_OFFSET_X: number = 0;
         private static readonly FLAME_OFFSET_Y: number = -20;
-        readonly visible: boolean;
         
         private emitTimer: number;
         private animTimer: number;
-        private flameFrame: number;
         private lit: boolean;
 
         private flame: Flame;
         private inactiveSprite: Sprite;
-        private flameSprites: Sprite[];
 
-        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flameSprites: Sprite[], flame: Flame){
+        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flame: Flame){
                 super(worldX,worldY,speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
-                this.flameFrame = 0;
                 this.lit = false;
 
                 this.flame = flame;
                 this.inactiveSprite = inactiveSprite;
-                this.flameSprites = [...flameSprites];
+        }
+
+        /** Gets whether the Campfire should be rendered. */
+        public override get visibility(): boolean {
+                return this.isActive;
         }
 
         /** Ignites the Campfire. */
@@ -40,7 +40,9 @@ export class Campfire extends Block {
                 this.flame.setLit(true);
                 this.emitTimer = 0;
                 this.animTimer = 0;
-                this.flameFrame = 0;
+
+                this.flame.setFrame(0);
+                this.flame.resetAnimation();
         }
 
         /** Extinguishes the Campfire. */
@@ -49,7 +51,7 @@ export class Campfire extends Block {
                 this.flame.setLit(false);
                 this.emitTimer = 0;
                 this.animTimer = 0;
-                this.flameFrame = 0;
+
         }
 
         /** Updates flame animation and Smoke emission. */
@@ -70,17 +72,10 @@ export class Campfire extends Block {
 
         /** Advances the flame animation. */
         private updateFlame(): void {
-                if (this.flameSprites.length == 0) return;
-
                 this.animTimer++;
 
                 if (this.animTimer >= Campfire.ANIM_INTERVAL) {
-                        this.flameFrame++;
-
-                        if (this.flameFrame >= this.flameSprites.length) {
-                                this.flameFrame = 0;
-                        }
-                        this.flame.setFrame(this.flameFrame);
+                        this.flame.advanceFrame();
                         this.animTimer = 0;
                 }
         }
@@ -104,26 +99,9 @@ export class Campfire extends Block {
                 if ("canExtinguishCampfire" in o && o.canExtinguishCampfire == true) this.extinguish();
         }
 
-        /**
-         * Returns the sprite for the current Campfire state.
-         * @returns The appropriate Campfire sprite.
-         */
-        private getCurrentSprite(): Sprite {
-                if (!this.lit) return this.inactiveSprite;
-
-                const sprite: Sprite | undefined = this.flameSprites[this.flameFrame];
-
-                if (sprite == undefined) {
-                        console.error("Campfire has no available flame sprites.");
-                        return this.inactiveSprite;
-                }
-
-                return sprite;
-        }
-
         /** Get current sprite representing the Campfire's current state. */
         public override get sprite(): Sprite {
-                return this.getCurrentSprite();
+                return this.inactiveSprite;
         }
 
         /** Sync the Flame positioning with the Campfire position.  */

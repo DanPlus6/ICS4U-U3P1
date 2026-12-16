@@ -1,6 +1,7 @@
 import { Particle } from "./Particle.js";
 import type { Sprite } from "./Sprite.js";
 
+/** Represents a visual-only particle emitted by cooking Food. */
 export class CookingParticle extends Particle {
         private static readonly RENDER_WIDTH: number = 1 / 100;
         private static readonly RENDER_HEIGHT: number = 1 / 100;
@@ -18,7 +19,13 @@ export class CookingParticle extends Particle {
         constructor(x: number, y: number, life: number, sprites: [Sprite, ...Sprite[]], cookingStage: number, zIdx: number = 0){
                 super(x, y, life, sprites, CookingParticle.RENDER_WIDTH, CookingParticle.RENDER_HEIGHT, zIdx);
 
-                this.cookingStage = cookingStage;
+                if (cookingStage < 0 || cookingStage >= this.sprites.length){
+                        console.error("Invalid CookingParticle stage.");
+                        this.cookingStage = 0;
+                }
+                else{
+                        this.cookingStage = cookingStage;
+                }
         }
 
         /** Updates the visual particle. */

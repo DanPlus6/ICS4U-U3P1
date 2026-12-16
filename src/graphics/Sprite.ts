@@ -22,12 +22,15 @@ export class Sprite {
          * @param width the desired drawing width.
          * @param height the desires drawing height.
          */
-        public draw(ctx: CanvasRenderingContext2D, x: number, y: number, width?: number, height?: number): void {
+        public draw(ctx: CanvasRenderingContext2D, x: number, y: number, width?: number, height?: number, alpha: number = 1): void {
                 const drawW: number = width != undefined && width > 0 ? width : (this.w > 0 ? this.w : this.img.naturalWidth);
                 const drawH: number = height != undefined && height > 0 ? height : (this.h > 0 ? this.h : this.img.naturalHeight);
 
                 if (!this.img.complete || drawW <= 0 || drawH <= 0) return;
 
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
                 ctx.drawImage(this.img, x, y, drawW, drawH);
+                ctx.restore();
         }
 }

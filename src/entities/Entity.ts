@@ -1,5 +1,4 @@
 import type { Updateable } from "../core/Updateable";
-import { getMouseX, getMouseY } from '../control/InputManager';
 
 export abstract class Entity implements Updateable {
         protected _x: number;
@@ -77,8 +76,8 @@ export abstract class Entity implements Updateable {
                 this._isDrag = false;
         }
 
-        /** Resets shared Entity state for reuse. */
-        public reset(): void {
+        /** Deactivates the Entity and ends its dragging state. */
+        public deactivate(): void {
                 this.active = false;
                 this._isDrag = false;
         }

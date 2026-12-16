@@ -6,7 +6,7 @@ export class Flame extends RenderableEntity {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 15;
 
-        private sprites: [Sprite, ...Sprite[]];
+        private readonly sprites: [Sprite, ...Sprite[]];
         private frame: number;
         private lit: boolean;
 
@@ -20,7 +20,7 @@ export class Flame extends RenderableEntity {
         constructor(x: number, y: number, sprites: [Sprite, ...Sprite[]], zIdx: number) {
                 super(x, y, 0, Flame.RENDER_WIDTH, Flame.RENDER_HEIGHT, zIdx);
 
-                this.sprites = [...sprites];
+                this.sprites = [sprites[0], ...sprites.slice(1)];
                 this.frame = 0;
                 this.lit = false;
         }
@@ -30,24 +30,9 @@ export class Flame extends RenderableEntity {
                 return this.sprites[this.frame] ?? this.sprites[0];
         }
 
-        /** Gets the boolean value for whether the Flame can interact with Food. */
-        public get canCookFood(): boolean {
-                return this.lit;
-        }
-
         /** Gets the visibility state of the Flame. */
-
-        /**
-         * Updates the current animation frame.
-         * @param frame the new animation frame.
-         */
-        public setFrame(frame: number): void {
-                if (frame < 0 || frame >= this.sprites.length) {
-                        console.error("Invalid Flame animation frame.");
-                        return;
-                }
-
-                this.frame = frame;
+        public override get visibility(): boolean {
+                return this.lit;
         }
 
         /**
@@ -92,6 +77,16 @@ export class Flame extends RenderableEntity {
          */
         public override interact(_o: object): void {
                 // Steak handles its own cooking progression.
+        }
+
+        /** Advances to the next animation frame. */
+        public advanceFrame(): void {
+                this.frame = (this.frame + 1) % this.sprites.length;
+        }
+
+        /** Resets the animation to its first frame. */
+        public resetAnimation(): void {
+                this.frame = 0;
         }
 
 }

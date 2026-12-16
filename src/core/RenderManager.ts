@@ -35,6 +35,7 @@ export class RenderManager {
                 }
                 return RenderManager.#inst;
         }
+        
 
         /** timestamp of last frame update as reference for calculation time between each frame */
         private lastUpdateTime: DOMHighResTimeStamp = 0;
@@ -50,7 +51,11 @@ export class RenderManager {
         /** private callback to re-render everything per frame */
         private renderFrame(): void {
                 this.renderQueue.sort((a, b) => a.zIdx - b.zIdx);
-                this.renderQueue.forEach(gmElem => gmElem.render());
+                this.renderQueue.forEach(gmElem => {
+                        if (!gmElem.visibility) return;
+                        gmElem.render();
+                });
+
         }
 
         /**
@@ -82,4 +87,6 @@ export class RenderManager {
 
                 data.sprite.draw(this.ctx, data.screenX, data.screenY);
         }
+
+        
 }
