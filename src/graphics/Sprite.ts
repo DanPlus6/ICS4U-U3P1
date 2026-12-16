@@ -1,11 +1,15 @@
-export class Sprite {
-        /** aggregate image element */
-        private img: HTMLImageElement;
-        /** image width */
-        w: number;
-        /** image height */
-        h: number;
+import { RenderableElement } from "./RenderableElement";
 
+export class Sprite extends RenderableElement {
+        /** image sprite */
+        protected _img: HTMLImageElement;
+
+        /**
+         * a renderable game element represented by an image
+         * @param src 
+         * @param w 
+         * @param h 
+         */
         constructor(src: string, w: number = 0, h: number = 0) {
                 this.img = (w > 0 && h > 0) ? new Image(w, h) : new Image();
                 this.img.src = src;
@@ -14,20 +18,11 @@ export class Sprite {
                 this.h = (h > 0) ? h : this.img.naturalHeight;
         }
 
-        /**
-         * Draws the sprite at the specified screen coordinates.
-         * @param ctx - Canvas rendering context
-         * @param x - Horizontal screen position
-         * @param y - Vertical screen position
-         * @param width the desired drawing width.
-         * @param height the desires drawing height.
-         */
-        public draw(ctx: CanvasRenderingContext2D, x: number, y: number, width?: number, height?: number): void {
-                const drawW: number = width != undefined && width > 0 ? width : (this.w > 0 ? this.w : this.img.naturalWidth);
-                const drawH: number = height != undefined && height > 0 ? height : (this.h > 0 ? this.h : this.img.naturalHeight);
-
-                if (!this.img.complete || drawW <= 0 || drawH <= 0) return;
-
-                ctx.drawImage(this.img, x, y, drawW, drawH);
+        public update(): void {
+                
         }
+
+        public render(ctx: CanvasRenderingContext2D): void {
+
+        };
 }

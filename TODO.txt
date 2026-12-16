@@ -3,6 +3,12 @@ PRIO=1 finalize design
 - update UML to follow design
 - never change design again 😭
 
+PRIO=2:
+- Particle class extends RenderableElement, but it can move
+- Sprite class extends RenderableElement, but it has HTMLImageElement
+- update CookingParticle accordingly
+- adopt uniform draggable method (interface? no cuz want code) (class? no cuz cant inherit) (figure out later)
+
 PRIO=3 update document
 - separate project document into multiple documents
 - revise project description doc
