@@ -1,3 +1,4 @@
+import type { Updateable } from "../core/Updateable.js";
 import type { Collideable } from "../entities/Collideable.js";
 import { Item } from "./Item.js";
 
