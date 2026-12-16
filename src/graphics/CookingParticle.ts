@@ -9,8 +9,8 @@ export class CookingParticle extends Particle {
 
         /**
          * Creates a CookingParticle.
-         * @param x initial render-layer x coordinate.
-         * @param y initial render-layer y coordinate.
+         * @param x initial view-layer x coordinate.
+         * @param y initial view-layer y coordinate.
          * @param life remaining lifetime in simulation ticks.
          * @param sprites available cooking particle sprites.
          * @param cookingStage Steak's cooking stage when emitted.

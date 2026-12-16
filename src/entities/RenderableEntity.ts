@@ -23,8 +23,8 @@ export abstract class RenderableEntity extends Entity implements Renderable {
          * @param rw render width as a viewport fraction.
          * @param rh render height as a viewport fraction.
          * @param zIdx rendering priority.
-         * @param rx initial render-layer x coordinate.
-         * @param ry initial render-layer y coordinate.
+         * @param rx initial view-layer x coordinate.
+         * @param ry initial view-layer y coordinate.
          */
         constructor(x: number, y: number, speed: number, rw: number, rh: number, zIdx: number, rx: number = x, ry: number = y) {
                 super(x, y, speed);
@@ -41,12 +41,12 @@ export abstract class RenderableEntity extends Entity implements Renderable {
                 this._ryOffset = ry - y;
         }
 
-        /** Gets the sprite's horizontal render-layer coordinate. */
+        /** Gets the sprite's horizontal view-layer coordinate. */
         public get rx(): number {
                 return this._rx;
         }
         
-        /** Gets the sprite's vertical render-layer coordinate. */
+        /** Gets the sprite's vertical view-layer coordinate. */
         public get ry(): number {
                 return this._ry;
         }
@@ -61,7 +61,7 @@ export abstract class RenderableEntity extends Entity implements Renderable {
                 return this._rh;
         }
 
-        /** Gets the sprite's render-layer rotation angle in radians. */
+        /** Gets the sprite's view-layer rotation angle in radians. */
         public get rt(): number {
                 return this._rt;
         }

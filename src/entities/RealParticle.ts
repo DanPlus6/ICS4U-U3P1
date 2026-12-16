@@ -48,12 +48,12 @@ export abstract class RealParticle implements Renderable{
                 return this.sprites[0];
         }
 
-        /** Gets the sprite's horizontal render-layer coordinate. */
+        /** Gets the sprite's horizontal view-layer coordinate. */
         public get rx(): number {
                 return this._rx;
         }
         
-        /** Gets the sprite's vertical render-layer coordinate. */
+        /** Gets the sprite's vertical view-layer coordinate. */
         public get ry(): number {
                 return this._ry;
         }
@@ -68,7 +68,7 @@ export abstract class RealParticle implements Renderable{
                 return this._rw;
         }
 
-        /** Gets the sprite's render-layer rotation angle in radians. */
+        /** Gets the sprite's view-layer rotation angle in radians. */
         public get rh(): number {
                 return this._rh;
         }
