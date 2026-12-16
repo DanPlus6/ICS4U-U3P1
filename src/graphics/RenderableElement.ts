@@ -1,5 +1,4 @@
 import type { Renderable } from "./Renderable.ts";
-import type { Sprite } from "./Sprite.ts";
 
 export abstract class RenderableElement implements Renderable {
         /** render-layer x coordinate */
@@ -69,8 +68,6 @@ export abstract class RenderableElement implements Renderable {
 
                 this._rzIdx = zIdx;
         }
-
-        public abstract update(): void;
 
         public abstract render(ctx: CanvasRenderingContext2D): void;
 }
