@@ -26,14 +26,10 @@ export class Flame extends RenderableEntity {
         }
 
         /** Gets the sprite for the current animation frame. */
-        public override get sprite(): Sprite {
-                return this.sprites[this.frame] ?? this.sprites[0];
-        }
+        public override get sprite(): Sprite { return this.sprites[this.frame] ?? this.sprites[0]; }
 
         /** Gets the visibility state of the Flame. */
-        public override get visibility(): boolean {
-                return this.lit;
-        }
+        public override get visibility(): boolean { return this.lit; }
 
         /**
          * Changes whether the Flame is burning.

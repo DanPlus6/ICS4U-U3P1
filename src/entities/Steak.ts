@@ -66,17 +66,13 @@ export class Steak extends Food {
         }
 
         /** Returns the sprite corresponding to Steak's cooking stage. */
-        public override get sprite(): Sprite {
-                return this.sprites[this.getCookingStage()] ?? this.sprites[0];
-        }
+        public override get sprite(): Sprite { return this.sprites[this.getCookingStage()] ?? this.sprites[0]; }
 
         /**
          * Determines the current cooking stage.
          * @returns The cooking sprite index (0-8).
          */
-        private getCookingStage(): number {
-                return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8);
-        }
+        private getCookingStage(): number { return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8); }
 
         /** Increases cooking exposure without exceeding the maximum. */
         private increaseCookHp(): void {

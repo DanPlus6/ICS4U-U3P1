@@ -44,34 +44,22 @@ export abstract class Particle implements Renderable{
         public abstract get sprite(): Sprite;
 
         /** Gets the sprite's horizontal render-layer coordinate. */
-        public get rx(): number {
-                return this._rx;
-        }
+        public get rx(): number { return this._rx; }
 
         /** Gets the sprite's vertical render-layer coordinate. */
-        public get ry(): number {
-                return this._ry;
-        }
+        public get ry(): number { return this._ry; }
 
         /** Gets the sprite's render width as a viewport fraction. */
-        public get rw(): number {
-                return this._rw;
-        }
+        public get rw(): number { return this._rw; }
 
         /** Gets the sprite's render height as a viewport fraction. */
-        public get rh(): number {
-                return this._rh;
-        }
+        public get rh(): number { return this._rh; }
 
         /** Gets the sprite's render-layer rotation angle in radians. */
-        public get rt(): number {
-                return this._rt;
-        }
+        public get rt(): number { return this._rt; }
 
         /** Gets the rendering priority of the object. */
-        public get zIdx(): number {
-                return this._zIdx;
-        }
+        public get zIdx(): number { return this._zIdx; }
 
         /** Decreases the remaining lifetime by one tick. */
         protected decreaseLife(): void {

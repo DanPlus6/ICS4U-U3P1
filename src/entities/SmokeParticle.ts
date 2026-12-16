@@ -41,14 +41,10 @@ export class SmokeParticle extends RealParticle {
         }
 
         /** Indicates whether this particle can cook Food. */
-        public get canCookFood(): boolean {
-                return true;
-        }
+        public get canCookFood(): boolean { return true; }
 
         /** Indicates whether this particle has stopped moving. */
-        public get isStationary(): boolean {
-                return this.stationary;
-        }
+        public get isStationary(): boolean { return this.stationary; }
 
         /**
          * Stops Smoke at the specified world position.

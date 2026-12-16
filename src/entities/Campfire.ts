@@ -102,9 +102,7 @@ export class Campfire extends Block {
         }
 
         /** Get current sprite representing the Campfire's current state. */
-        public override get sprite(): Sprite {
-                return this.inactiveSprite;
-        }
+        public override get sprite(): Sprite { return this.inactiveSprite; }
 
         /** Sync the Flame positioning with the Campfire position.  */
         private syncFlamePosition(): void {

@@ -45,49 +45,31 @@ export abstract class RealParticle implements Renderable{
         public abstract interact(o: object): void;
        
         /** Gets the sprite representing the particle's current appearance. */
-        public get sprite(): Sprite {
-                return this.sprites[0];
-        }
+        public get sprite(): Sprite { return this.sprites[0]; }
 
         /** Gets the sprite's horizontal render-layer coordinate. */
-        public get rx(): number {
-                return this._rx;
-        }
+        public get rx(): number { return this._rx; }
         
         /** Gets the sprite's vertical render-layer coordinate. */
-        public get ry(): number {
-                return this._ry;
-        }
+        public get ry(): number { return this._ry; }
 
         /** Gets the sprite's render width as a viewport fraction. */
-        public get rw(): number {
-                return this._rw;
-        }
+        public get rw(): number { return this._rw; }
 
         /** Gets the sprite's render height as a viewport fraction. */
-        public get rh(): number {
-                return this._rh;
-        }
+        public get rh(): number { return this._rh; }
 
         /** Gets the sprite's render-layer rotation angle in radians. */
-        public get rt(): number {
-                return this._rt;
-        }
+        public get rt(): number { return this._rt; }
 
         /** Gets the rendering priority of the object. */
-        public get zIdx(): number {
-                return this._zIdx;
-        }
+        public get zIdx(): number { return this._zIdx; }
 
         /** Gets whether the particle should be rendered. */
-        public get visibility(): boolean {
-                return !this.isExpired();
-        }
+        public get visibility(): boolean { return !this.isExpired(); }
 
         /** Gets the particle's visual opacity. */
-        public get opacity(): number {
-                return this.alpha;
-        }
+        public get opacity(): number { return this.alpha; }
 
         /** Synchronizes render coordinates with the current world position. */
         protected syncRenderPosition(): void {
@@ -102,14 +84,10 @@ export abstract class RealParticle implements Renderable{
         }
 
         /** Returns the remaining particle lifetime. */
-        public getLife(): number {
-                return this.life;
-        }
+        public getLife(): number { return this.life; }
 
         /** Checks whether the particle has expired. */
-        public isExpired(): boolean {
-                return this.life <= 0;
-        }
+        public isExpired(): boolean { return this.life <= 0; }
 
         /** Decreases the remaining lifetime by one tick. */
         protected decreaseLife(): void {
