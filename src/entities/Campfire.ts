@@ -30,23 +30,25 @@ export class Campfire extends Block {
         }
 
         /** Gets whether the Campfire should be rendered. */
-        public override get visibility(): boolean {
-                return this.isActive;
-        }
+        public override get visibility(): boolean { return this.isActive; }
 
         /** Ignites the Campfire. */
         public ignite(): void {
+                if (this.lit) return;
+
                 this.lit = true;
                 this.flame.setLit(true);
+
                 this.emitTimer = 0;
                 this.animTimer = 0;
 
-                this.flame.setFrame(0);
                 this.flame.resetAnimation();
         }
 
         /** Extinguishes the Campfire. */
         public extinguish(): void {
+                if (!this.lit) return;
+
                 this.lit = false;
                 this.flame.setLit(false);
                 this.emitTimer = 0;
