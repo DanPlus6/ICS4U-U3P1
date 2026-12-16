@@ -13,6 +13,7 @@ export abstract class RealParticle implements Renderable{
         protected _rw: number;
         protected _rh: number;
         protected _zIdx: number;
+        protected alpha: number = 1;
 
 
         /**
@@ -58,19 +59,19 @@ export abstract class RealParticle implements Renderable{
                 return this._ry;
         }
 
-        /** Gets the sprite's render width as a viewport fraction. */
-        public get rt(): number {
-                return this._rt;
-        }
-
-        /** Gets the sprite's render height as a viewport fraction. */
+        /** Gets the sprite's view-layer width as a viewport fraction. */
         public get rw(): number {
                 return this._rw;
         }
 
-        /** Gets the sprite's view-layer rotation angle in radians. */
+        /** Gets the sprite's view-layer height as a viewport fraction. */
         public get rh(): number {
                 return this._rh;
+        }
+
+        /** Gets the sprite's render-layer rotation angle in radians. */
+        public get rt(): number {
+                return this._rt;
         }
 
         /** Gets the rendering priority of the object. */
@@ -78,12 +79,26 @@ export abstract class RealParticle implements Renderable{
                 return this._zIdx;
         }
 
-        /** Updates particle movement and render position. */
-        protected updateMotion(): void {
-                this.motion.update();
+        /** Gets whether the particle should be rendered. */
+        public get visibility(): boolean {
+                return !this.isExpired();
+        }
 
+        /** Gets the particle's visual opacity. */
+        public get opacity(): number {
+                return this.alpha;
+        }
+
+        /** Synchronizes render coordinates with the current world position. */
+        protected syncRenderPosition(): void {
                 this._rx = this.motion.getX();
                 this._ry = this.motion.getY();
+        }
+
+        /** Updates particle motion and synchronizes its render position. */
+        protected updateMotion(): void {
+                this.motion.update();
+                this.syncRenderPosition();
         }
 
         /** Returns the remaining particle lifetime. */

@@ -71,6 +71,11 @@ export abstract class RenderableEntity extends Entity implements Renderable {
                 return this._zIdx;
         }
 
+        /** Gets whether the particle should be rendered. */
+        public get visibility(): boolean {
+                return true;
+        }
+
         /** Gets the sprite representing the Entity's current appearance. */
         public abstract get sprite(): Sprite;
 

@@ -3,7 +3,10 @@ import { RealParticle } from "./RealParticle.js";
 
 export class SmokeParticle extends RealParticle {
         private static readonly STATIONARY_LIFE: number = 60;
-        protected stationary: boolean;
+        private static readonly MOVING_ALPHA: number = 0.4;
+        private static readonly STATIONARY_ALPHA: number = 0.8;
+        
+        private stationary: boolean;
 
         /**
          * Create a SmokeParticle.
@@ -18,6 +21,7 @@ export class SmokeParticle extends RealParticle {
         constructor(x: number, y: number, vx: number, vy: number, life: number, sprites: [Sprite, ...Sprite[]], zIdx: number = 0){
                 super(x,y,vx,vy, life, sprites, zIdx);
                 this.stationary = false;
+                this.alpha = SmokeParticle.MOVING_ALPHA;
         }
 
         /** Updates Smoke movement and remaining lifetime. */
@@ -31,7 +35,7 @@ export class SmokeParticle extends RealParticle {
          * Handles interactions with other simulation objects.
          * @param o the object Smoke interacts with.
          */
-        public interact(o: object): void {
+        public override interact(o: object): void {
                 if (this.stationary) return;
                 if ("blocksSmoke" in o && o.blocksSmoke == true) this.stopAt(this.motion.getX(), this.motion.getY());
         }
@@ -57,10 +61,10 @@ export class SmokeParticle extends RealParticle {
                 this.motion.setPosition(x, y);
                 this.motion.setVelocity(0,0);
 
-                this._rx = x;
-                this._ry = y;
+                this.syncRenderPosition();
 
                 this.stationary = true;
+                this.alpha = SmokeParticle.STATIONARY_ALPHA;
                 this.life = SmokeParticle.STATIONARY_LIFE;
         }
 }
