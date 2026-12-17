@@ -10,6 +10,8 @@ export abstract class ToolItem extends Item implements Updateable{
         height: number;
         /** If the Tool is colliding */
         colliding: boolean;
+        /** If the Tool is enchanted */
+        protected enchanted: boolean
         /** If the item is being held */
         protected held: boolean;
         /** If the item is over the canvas */
