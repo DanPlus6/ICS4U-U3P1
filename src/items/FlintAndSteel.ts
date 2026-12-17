@@ -8,12 +8,16 @@ export class FlintAndSteel extends ToolItem{
         private static readonly RENDER_HEIGHT: number = 3/16;
         /** Check if the FlintAndSteel is currently enchanted */
         /** The emission interval for the sparks */
-        private emitInterval: number = 10;
+        private _emitInterval: number = 10;
 
         /** Creates the FlintAndSteel */
         constructor(x: number, y: number, height: number, width: number, rotAngle: number, R: number = 255, G: number = 255, B: number = 255, A: number = 255, src: string, zIdx: number){
                 super(x, y, width, height, rotAngle, R, G, B, A, src, zIdx);
                 this.enchanted = false;
+        }
+
+        public get emitInterval(): number{
+            return this._emitInterval;
         }
         /** Updates when the object position */
         override update(): void {
@@ -30,7 +34,7 @@ export class FlintAndSteel extends ToolItem{
                 }
                 this.enchanted = true;
                 this._rcG = 100;
-                this.emitInterval = 5;
+                this._emitInterval = 5;
         }
         /** Check for interactions between the EnchantTable and the FlintAndSteel */
         interact(o: object): void{
