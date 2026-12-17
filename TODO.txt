@@ -1,0 +1,6 @@
+David:
+- Entity fix x,y attributes
+- unifified dragging method
+- figure out if Entities need a cleanup method (or should this nuke method belong to EntityManager)
+- implement ID for Entities so SpatialGrid can remove a specific Entity
+- set ratios/fractional dimensions
