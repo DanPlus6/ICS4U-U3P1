@@ -1,11 +1,9 @@
 import { Food } from "./Food.js";
-import type { Sprite } from "../graphics/Sprite.js";
 
-
-type CookingSprites = [
-        Sprite, Sprite, Sprite,
-        Sprite, Sprite, Sprite,
-        Sprite, Sprite, Sprite
+type CookingImages = [
+        HTMLImageElement, HTMLImageElement, HTMLImageElement,
+        HTMLImageElement, HTMLImageElement, HTMLImageElement,
+        HTMLImageElement, HTMLImageElement, HTMLImageElement
 ];
 
 /** Represents a Food Entity that can be cooked by Smoke. */
@@ -16,7 +14,7 @@ export class Steak extends Food {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 30;
         private cookHp: number;
-        private sprites: CookingSprites;
+        private images: CookingImages;
         private emitTimer: number;
         private exposed: boolean;
 
@@ -24,13 +22,13 @@ export class Steak extends Food {
          * Creates a Steak at the specified world coordinates.
          * @param worldX the initial horizontal world position.
          * @param worldY the initial vertical world position.
-         * @param sprites the nine cooking-stage sprites.
+         * @param images the nine cooking-stage sprites.
          */
-        constructor(worldX: number, worldY: number, speed: number, sprites: CookingSprites, zIdx: number) {
+        constructor(worldX: number, worldY: number, speed: number, images: CookingImages, zIdx: number) {
                 super(worldX, worldY, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
 
                 this.cookHp = 0;
-                this.sprites = [...sprites] as CookingSprites;
+                this.images = [...images] as CookingImages;
                 this.emitTimer = 0;
                 this.exposed = false;
         }
@@ -65,8 +63,8 @@ export class Steak extends Food {
                 }
         }
 
-        /** Returns the sprite corresponding to Steak's cooking stage. */
-        public override get sprite(): Sprite { return this.sprites[this.getCookingStage()] ?? this.sprites[0]; }
+        /** Updates the image corresponding to Steak's cooking stage. */
+        public override get image(): HTMLImageElement { return this.images[this.getCookingStage()] ?? this.images[0]; }
 
         /**
          * Determines the current cooking stage.

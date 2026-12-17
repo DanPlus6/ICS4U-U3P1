@@ -1,4 +1,3 @@
-import type { Sprite } from "../graphics/Sprite.js";
 import { Block } from "./Block.js";
 import type { Flame } from "./Flame.js";
 
@@ -10,6 +9,9 @@ export class Campfire extends Block {
         private static readonly Z_IDX: number = 0;
         private static readonly FLAME_OFFSET_X: number = 0;
         private static readonly FLAME_OFFSET_Y: number = -20;
+        private static readonly RENDER_WIDTH: number = 1 / 20;
+        private static readonly RENDER_HEIGHT: number = 1 / 15;
+
         
         private emitTimer: number;
         private animTimer: number;
@@ -28,7 +30,8 @@ export class Campfire extends Block {
                 this.flame = flame;
                 this.inactiveSprite = inactiveSprite;
         }
-
+        /** Gets the sprite for the current animation frame. */
+        public override get sprite(): Sprite { return this.sprites[this.frame] ?? this.sprites[0]; }
         /** Gets whether the Campfire should be rendered. */
         public override get visibility(): boolean { return this.isActive; }
 
@@ -114,4 +117,39 @@ export class Campfire extends Block {
                 super.drag(x,y);
                 this.syncFlamePosition();
         }
+
+
+        /**
+         * Changes whether the Flame is burning.
+         * @param lit whether the Campfire is ignited.
+         */
+        public setLit(lit: boolean): void {
+                this.lit = lit;
+        }
+
+        /**
+         * Updates the Flame's position to follow its Campfire.
+         * @param x new real-space horizontal coordinate.
+         * @param y new real-space vertical coordinate.
+         */
+        public setPosition(x: number, y: number): void {
+                this._x = x;
+                this._y = y;
+
+                this._dstX = x;
+                this._dstY = y;
+
+                this.syncRenderPosition();
+        }
+
+        /** Advances to the next animation frame. */
+        public advanceFrame(): void {
+                this.frame = (this.frame + 1) % this.sprites.length;
+        }
+
+        /** Resets the animation to its first frame. */
+        public resetAnimation(): void {
+                this.frame = 0;
+        }
+
 }
