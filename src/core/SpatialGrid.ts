@@ -1,14 +1,12 @@
 import { CONFIG } from "../CONFIG.ts";
 import type { Entity } from "../entities/Entity.ts";
 
-type CellKey = ``;
-
 export class SpatialGrid {
         /** store singleton instance */
-        static #inst: SpatialGrid;
+        static _inst: SpatialGrid;
 
         /** grid to store Entity */
-        private _grid: Map<CellKey, Entity[]>;
+        private _grid: Map<string, Entity[]>;
 
         /** desired width of each spatial cell in the grid */
         private readonly _cw: number;
@@ -32,13 +30,13 @@ export class SpatialGrid {
                 this._cw = CONFIG.SPATIAL_CELL_WIDTH;
                 this._ch = CONFIG.SPATIAL_CELL_HEIGHT;
 
-                this._grid = new Map<CellKey, Entity[]>();
+                this._grid = new Map<string, Entity[]>();
 
                 // pre-allocate cells of spatial grid 
                 // final "edge" cells use remainder dimension if cannot fit
                 for (let x = 0; x < ((this._vw + this._cw - 1) / this._cw); ++x) {
                         for (let y = 0; y < ((this._vh + this._ch - 1) / this._ch); ++y) {
-                                this._grid.set([x, y], new Array<Entity>());
+                                this._grid.set(`${x},${y}`, new Array<Entity>());
                         }
                 }
         }
@@ -50,10 +48,10 @@ export class SpatialGrid {
          * for optimizing proximity reliant object-to-object checks such as collision detection
          */
         public static get inst(): SpatialGrid {
-                if (!SpatialGrid.#inst) {
-                        SpatialGrid.#inst = new SpatialGrid();
+                if (!SpatialGrid._inst) {
+                        SpatialGrid._inst = new SpatialGrid();
                 }
-                return SpatialGrid.#inst;
+                return SpatialGrid._inst;
         }
 
         /**
@@ -62,7 +60,7 @@ export class SpatialGrid {
          */
         public insert(e: Entity): void {
                 if (this._grid) {
-                        const k: CellKey = this.posToKey(e.x, e.y);
+                        const k: string = this.posToKey(e.x, e.y);
                         this._grid.get(k)!.push(e);
                 }
         }
@@ -75,7 +73,7 @@ export class SpatialGrid {
          * @param e entity to be removed
          */
         public remove(e: Entity): void {
-                const k: CellKey = this.posToKey(e.x, e.y);
+                const k: string = this.posToKey(e.x, e.y);
                 const cell: Entity[] = this._grid.get(k) ?? [];
 
                 const idx: number = cell!.indexOf(e);
@@ -92,8 +90,8 @@ export class SpatialGrid {
          * @param e object containing current updated entity
          */
         public move(ox: number, oy: number, e: Entity): void {
-                const ok: CellKey = this.posToKey(ox, oy);
-                const nk: CellKey = this.posToKey(e.x, e.y);
+                const ok: string = this.posToKey(ox, oy);
+                const nk: string = this.posToKey(e.x, e.y);
 
                 // update grid only when the entity changed cells
                 if (ok != nk) {
@@ -117,8 +115,8 @@ export class SpatialGrid {
                 for (let dx = -1; dx <= 1; dx++) {
                         for (let dy = -1; dy <= 1; dy++) {
                                 const k = this.posToKey(
-                                        (e!.x ?? x!) + dx*this._cw,
-                                        (e!.y ?? y!) + dy*this._ch
+                                        (e.x ?? x) + dx*this._cw,
+                                        (e.y ?? y) + dy*this._ch
                                 );
                                 // only append neighbors from cells that exist
                                 if (this._grid.has(k)) nearby.push(...this._grid.get(k) ?? []);
@@ -134,21 +132,15 @@ export class SpatialGrid {
          * @param y y coordinate
          * @returns cell key of location
          */
-        private posToKey(x: number, y: number): [number,number] {
-                return [
-                        ((x+this._cw-1)/this._cw), 
-                        ((y+this._ch-1)/this._ch)
-                ];
+        private posToKey(x: number, y: number): string {
+                if (
+                        typeof x == 'undefined' || x == null || x < 0
+                        || typeof y == 'undefined' || y == null || y < 0
+                ) {
+                        console.error(`SpatialGrid._posToKey(): invalid params {${x},${y}}`);
+                        return '0,0';
+                }
+                return `${((x+this._cw-1)/this._cw)}, ${((y+this._ch-1)/this._ch)}`;
         }
-
-        // NOTE: we plan for the "View" layer and the actual "Game" layer to be separate
-        // actual "Game" layer runs on a standard time system of 20 TPS like Minecraft, and since light game
-        // there's no need to adjust TPS based on CPU load
-        // ISSUE: TPS and FPS desync, player may look like it's at x,y location but actually be at a,b location
-        // how do we remedy this?
-        // A: don't decouple "View" and "Game" layer, force everything to run based on FPS
-        // B: keep them decoupled
-        // C: use calculations to predict location (view-to-game or game-to-view)
-        // D: ignore the issue
 }
 
