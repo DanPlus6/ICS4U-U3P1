@@ -20,6 +20,7 @@ export class EntityManager{
                                 grid.remove(e);
                                 this.active.splice(i, 1);
                                 this.entCount--;
+                                return;
                         }
                 }
         }
