@@ -1,7 +1,7 @@
 import { Sprite } from "../graphics/Sprite.js";
 import { getMouseX, getMouseY } from "../control/InputManager.js";
 
-//Creates an item class
+/** Class for all Items */
 export class Item extends Sprite{
         /** The original x coord */
         protected ogX: number;

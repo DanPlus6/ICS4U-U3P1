@@ -2,10 +2,13 @@ import type { Updateable } from "../core/Updateable.js";
 import type { Collideable } from "../entities/Collideable.js";
 import { Item } from "./Item.js";
 
-//Create a ToolItem class
+/** Class for Tools that are on the view layer */
 export abstract class ToolItem extends Item implements Updateable{
+        /** The width of the Tool */
         width: number;
+        /** The height of the Tool */
         height: number;
+        /** If the Tool is colliding */
         colliding: boolean;
         /** If the item is being held */
         protected held: boolean;
@@ -36,6 +39,7 @@ export abstract class ToolItem extends Item implements Updateable{
         }
         /** Check if the ToolItem is colliding with another object */
         public checkCollison(obj: Collideable): void {
+                /** Check if the Tool is inside another object */
                 if (this.x >= obj.x && this.x <= obj.x + obj.width && this.y >= obj.y && this.y <= obj.y + obj.height){
                         this.colliding = true;
                 }
