@@ -1,6 +1,6 @@
-import type { Particles } from "../geometry/Particle.js";
-import { Entity } from "./Entity.js";
+import { RenderableEntity } from "./RenderableEntity.js";
 
-export abstract class Block extends Entity {
-    public abstract deflect(p : Particles): void;
+export abstract class Block extends RenderableEntity {
+        /** Indicates whether this Block obstructs Smoke. */
+        public get blocksSmoke(): boolean { return true; }
 }

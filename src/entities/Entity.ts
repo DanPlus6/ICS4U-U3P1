@@ -1,48 +1,74 @@
-export abstract class Entity {
-        protected worldX: number;
-        protected worldY: number;
+import type { Updateable } from "../core/Updateable";
 
+export abstract class Entity implements Updateable {
+        protected _x: number;
+        protected _y: number;
+        protected _dstX: number;
+        protected _dstY: number;
+
+        protected _spd: number;
+        protected _th: number;
+        protected _vx: number;
+        protected _vy: number;
+
+        protected _isDrag: boolean;
         protected active: boolean;
-        protected dragging: boolean;
 
-
+        // ================ Main ================
         /**
-         * Creates an Entity at the specified world coordinates.
-         * @param worldX the initial horizontal world position.
-         * @param worldY the intiial vertical world position.
+         * An `Entity` is a 'game element' that exists in the "real-space layer,"
+         * able to interact with other 'game elements'
+         *
+         * @param x starting x coordinate
+         * @param y starting y coordinate
+         * @param speed speed (constant) (scalar; positive int)
          */
-        constructor(worldX: number, worldY: number){
-                this.worldX = worldX;
-                this.worldY = worldY;
+        constructor(x: number, y: number, speed: number) {
+                this._x = x; this._dstX = x;
+                this._y = y; this._dstY = y;
 
+                this._spd = speed;
+                this._th = 0;
+
+                this._vx = 0;
+                this._vy = 0;
+
+                this._isDrag = false;
                 this.active = true;
-                this.dragging = false;
         }
 
         public abstract update(): void;
         public abstract interact(o: object): void;
 
-        /**
-         * Updates the Entity's position while it is being dragged.
-         */
+        /** Gets the current horizontal world coordinate. */
+        public get worldX(): number { return this._x; }
+
+        /** Gets the current vertical world coordinate. */
+        public get worldY(): number { return this._y; }
+
+        /** Indicates whether the Entity is currently being dragged. */
+        public get dragging(): boolean { return this._isDrag; }
+
+        /** Indicates whether the Entity is currently active. */
+        public get isActive(): boolean { return this.active; }
+
+        /** Updates the Entity's position while it is being dragged. */
         public drag(x: number, y: number): void{
-                this.worldX = x;
-                this.worldY = y;
-                this.dragging = true;
+                this._x = x;
+                this._y = y;
+
+                this._dstX = x;
+                this._dstY = y;
+
+                this._isDrag = true;
         }
 
-        /**
-         * Ends the Entity's dragging state.
-         */
-        public drop(): void {
-                this.dragging = false;
-        }
+        /** Ends the Entity's dragging state. */
+        public drop(): void { this._isDrag = false; }
 
-        /**
-         * Resets shared Entity state for reuse.
-         */
-        public reset(): void {
+        /** Deactivates the Entity and ends its dragging state. */
+        public deactivate(): void {
                 this.active = false;
-                this.dragging = false;
+                this._isDrag = false;
         }
 }

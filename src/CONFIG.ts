@@ -1,9 +1,10 @@
 export const CONFIG = {
-        // rendering
+        // ======== rendering ========
         CANVAS_ID: 'game-canvas',
 
-        // objects
-
+        // ======== objects ========
+        SPATIAL_CELL_WIDTH: 1/48, // 40px/1920px
+        SPATIAL_CELL_HEIGHT: 5/233, // 20px/932px
 
         // control
         TPS: 20
