@@ -1,7 +1,7 @@
 import { CONFIG } from "../CONFIG.ts";
 import type { Entity } from "../entities/Entity.ts";
 
-type CellKey = [number, number];
+type CellKey = ``;
 
 export class SpatialGrid {
         /** store singleton instance */
