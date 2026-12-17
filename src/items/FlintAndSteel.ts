@@ -15,9 +15,9 @@ export class FlintAndSteel extends ToolItem{
                 super(x, y, width, height, rotAngle, R, G, B, A, src, zIdx);
                 this.enchanted = false;
         }
-
+        /** Gets the emission Interval */
         public get emitInterval(): number{
-            return this._emitInterval;
+                return this._emitInterval;
         }
         /** Updates when the object position */
         override update(): void {
