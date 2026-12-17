@@ -1,18 +1,20 @@
-import type { Updateable } from "../core/Updateable";
+import type { SpatialGrid } from "../core/SpatialGrid.js";
+import type { Updateable } from "../core/Updateable.js";
 
 export abstract class Entity implements Updateable {
         protected _x: number;
         protected _y: number;
         protected _dstX: number;
         protected _dstY: number;
-
         protected _spd: number;
         protected _th: number;
         protected _vx: number;
         protected _vy: number;
-
         protected _isDrag: boolean;
         protected active: boolean;
+        protected input: InputManager;
+        protected grid: SpatialGrid;
+        protected particleMgr: ParticleManager;
 
         // ================ Main ================
         /**

@@ -1,11 +1,10 @@
-import type { Sprite } from "../graphics/Sprite.js";
-import { RealParticle } from "./RealParticle.js";
+import { RenderableEntity } from "./RenderableEntity.js";
 
-export class SmokeParticle extends RealParticle {
+
+export class SmokeParticle extends RenderableEntity {
         private static readonly STATIONARY_LIFE: number = 60;
         private static readonly MOVING_ALPHA: number = 0.4;
         private static readonly STATIONARY_ALPHA: number = 0.8;
-        
         private stationary: boolean;
 
         /**
