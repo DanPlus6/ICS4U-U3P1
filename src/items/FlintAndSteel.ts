@@ -33,8 +33,8 @@ export class FlintAndSteel extends ToolItem{
         interact(o: object): void{
                 //Check if the object that is being interacted is the EnchantTable
                 if ("canEnchant" in o && o.canEnchant == true){
-                    this.enchant();
-                    return;
+                        this.enchant();
+                        return;
                 }
         }
 }
