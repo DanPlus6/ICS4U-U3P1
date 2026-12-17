@@ -25,6 +25,9 @@ export class FlintAndSteel extends ToolItem{
         }
         /** Enchant the FlintAndSteel */
         enchant(): void{
+                if (this.enchanted){
+                    return;
+                }
                 this.enchanted = true;
                 this._rcG = 100;
                 this.emitInterval = 5;
