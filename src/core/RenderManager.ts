@@ -1,25 +1,30 @@
+import { CONFIG } from "../CONFIG.ts";
 import { type Renderable } from "../graphics/Renderable.ts";
 
+/**
+ * A singleton "manager" class for managing all rendering
+ */
 export class RenderManager {
         /** store singleton instance */
-        static #inst: RenderManager;
-        /** HTML5 canvas element */
-        public readonly cv: HTMLCanvasElement;
-        /** HTML5 canvas 2d rendering context */
-        public readonly ctx: CanvasRenderingContext2D;
-        /** game canvas height */
-        public readonly cvh: number;
-        /** game canvas width */
-        public readonly cvw: number;
-        /**
-         * rendering queue holding references to each active renderable game element
-         *
-         * due to `CanvasRenderingContext2D` not having a
-         */
-        private renderQueue: Renderable[] = [];
+        private static _inst: RenderManager;
 
-        private constructor(canvasId: string) {
-                this.cv = document.getElementById(canvasId) as HTMLCanvasElement;
+        /** HTML5 canvas element */
+        public cv: HTMLCanvasElement;
+        /** HTML5 canvas 2d rendering context */
+        public ctx: CanvasRenderingContext2D;
+        /** game canvas height */
+        public cvh: number;
+        /** game canvas width */
+        public cvw: number;
+
+        /**
+         * sorted rendering queue referencing active renderable game elements
+         * for implementing layering
+         */
+        private rQueue: Renderable[] = [];
+
+        private constructor() {
+                this.cv = document.getElementById(CONFIG.CANVAS_ID) as HTMLCanvasElement;
                 this.ctx = this.cv.getContext('2d') as CanvasRenderingContext2D;
 
                 this.cvh = this.cv.clientHeight;
@@ -27,19 +32,19 @@ export class RenderManager {
         }
 
         /**
-         * get "THE" instance of RenderManager singleton
+         * (lazy-load) get instance of RenderManager singleton
          */
-        public static inst(canvasId?: string): RenderManager {
-                if (!RenderManager.#inst && canvasId && canvasId.trim()) {
-                        RenderManager.#inst = new RenderManager(canvasId);
+        public static inst(): RenderManager {
+                if (!RenderManager._inst) {
+                        RenderManager._inst = new RenderManager();
                 }
-                return RenderManager.#inst;
+                return RenderManager._inst;
         }
         
 
-        /** timestamp of last frame update as reference for calculation time between each frame */
+        /** timestamp of last frame update for calculating time between each frame */
         private lastUpdateTime: DOMHighResTimeStamp = 0;
-        /** delta time; time between each frame based on current client FPS */
+        /** time between each frame based on client FPS */
         private dT: DOMHighResTimeStamp = 0;
 
         /** update time data based on client FPS */
@@ -48,45 +53,26 @@ export class RenderManager {
                 this.lastUpdateTime = curTime;
         }
 
-        /** private callback to re-render everything per frame */
+        /** render current frame */
         private renderFrame(): void {
-                this.renderQueue.sort((a, b) => a.zIdx - b.zIdx);
-                this.renderQueue.forEach(gmElem => {
-                        if (!gmElem.visibility) return;
-                        gmElem.render();
+                if (!this.ctx) {
+                        console.error("[RenderManager.renderFrame()]: `ctx` 2d canvas renderind context unavailable");
+                        return;
+                }
+
+                this.rQueue.sort((a, b) => a.rzIdx - b.rzIdx);
+                this.rQueue.forEach(gmElem => {
+                        gmElem.render(this.ctx);
                 });
 
         }
 
-        /**
-         * clears the entire Canvas
-         * TODO: fully integrate with present system
-         * TODO: how to not clear constant ui such as inventory and world frames
-         */
+        /** clears the entire game canvas */
         public clear(): void {
-                if(this.ctx == null){
-                        console.error("Canvas context unavailable.");
+                if (!this.ctx) {
+                        console.error("[RenderManager.clear()]: `ctx` 2d canvas renderind context unavailable");
                         return;
                 }
-                this.ctx.clearRect(0, 0, this.element.width, this.element.height);
+                this.ctx.clearRect(0, 0, this.cvw, this.cvh);
         }
-
-        /**
-         * Draws a Renderable object onto the Canvas
-         * @param r the object to render
-         * 
-         * # TODO: fully merge with current system
-         */
-        public draw(r: Renderable): void {
-
-                if(this.ctx == null){
-                        console.error("Canvas context unavailable");
-                        return;
-                }
-
-
-                data.sprite.draw(this.ctx, data.screenX, data.screenY);
-        }
-
-        
 }
