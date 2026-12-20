@@ -37,6 +37,62 @@ The project follows these design principles:
 - Code should be organized into cohesive modules and files  
 - Commits should be made regularly and should represent focused changes rather than large collections of unrelated changes
 
+## 2.3	Architecture:
+
+### Arch Overview
+
+- **Simulation Layer:** Operates at a fixed target rate of 20 ticks per second (TPS). It manages object updates, particle movement, collision, interactions, and other gameplay behaviour.  
+- **Rendering Layer:** Operates independently of the simulation tick rate and renders at the available frame rate. It displays the current state of the simulation. (honestly if ur client is laggy that lwk ur fault cuz the server TPS does not wait 😤 how bt u get a better gpu like other players)  
+* **Inventory** **and Items**: Store selectable objects and tools that users can use within the simulation.  
+* **Entities**: represent actual objects that have been placed into the simulation world.  
+* **Particles:** Represent moving simulation effects or visual-only effects that are emitted by entities or other simulation events.  
+* **Core Systems:** manage updating, object lifecycles, spatial organization, collision detection, particle management, and rendering.  
+* **Input and Control:** convert user actions into simulation actions.
+
+### Arch Layers
+
+* **Simulation/Real-Space Layer**  
+  * Entity  
+    * RenderableEntity → *\*Renderable*  
+      * CookingParticle \-- spawned “by” Campfire, cooks Steak (Food) on contact, pass thru  
+      * FoamParticle \-- spawned “by” Extinguisher, dmg Campfire  
+      * EnchantParticle \-- spawned “by” Etable  
+      * SparkParticle \-- spawned “by” FlintAndSteel, heals Campfire  
+      * Block  
+        * Campfire  
+        * Etable  
+      * Food  
+        * Steak  
+* **Rendering Layer:**  
+  * \**Renderable*  
+  * RenderableElement  
+    * Sprite  
+      * Item  
+        * SpawnItem  
+          * BlockItem  
+            * SpawnCampfire  
+            * SpawnEtable  
+          * FoodItem  
+            * SpawnSteak  
+        * ToolItem  
+          * Extinguisher  
+          * FlintAndSteel  
+          * Nuke
+
+* **Managers**  
+  - **InputManager** \-- listen raw input  
+  - **GameLoop** \-- update state of objects per TPS
+
+  - **SpatialGrid** \-- hold all entities  
+  - **EntityManager** \-- entity spawn middleman; item/block spawners communicate with EntityManager (passing location and entity type), which communicates with SpatialGrid to spawn in an actual entity
+
+  - **RenderManager** \-- update render per FPS (queue, calls render() method of all Renderable)  
+  - **AssetLoader** \-- ran **on start** to load all assets  
+  - **ParticleManager** \-- aggregated by particle spawning entities, when constructing, pass possible particle parameters (i.e velocity, location, RGBA bounds or RGBA preset with weights for random choice)
+
+  - **CONFIG.ts** \-- global consts and defaults; this file exists to ensure configuration can be accessible from one point rather than having to go inside individual classes’ files (NOTE we should probably split into 3 configs for the two layers and manager configs)  
+  - **index.ts** \-- only script imported by index.html, handles EVERYTHING (note: make sure there’s a entrypoint function to actually start the game and hold the game until assets loaded)
+
 ## ---
 
 # **3\.	Functions and Features**
