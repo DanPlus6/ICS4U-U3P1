@@ -1,0 +1,22 @@
+- clean up Entity code
+
+- unifified dragging method
+    - ideas:
+        - obj listen for drag or a manager tell obj it is dragging??
+        - obj get mouse pos from InputManager??
+        - InputManager resp. for raw ipt alone, shouldn't convert into actions
+        - new action manager class?
+            - InputManager sends data to action map, action map tell obj it is dragging and mouse x,y?
+    - currently:
+        - obj +method: start & end drag, -method: get mouse x,y from InputManager and sync pos
+
+- finalize Nuke
+    - make only Nuke can call EntityManager.clear() !?
+    - Entity(ies) need cleanup method to be called on removal??
+    - Nuke be just button/ToolItem/UI element and not real entity?
+
+- implement ID for Entities so SpatialGrid can remove a specific Entity
+
+- RenderManager:
+    - how to not clear "constant" render elements such as inventory and world frames
+    - unified (modular & maintable) method to render all renderable elements; elements should not render self?
