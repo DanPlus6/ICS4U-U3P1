@@ -1,5 +1,4 @@
 import { Block } from "./Block.js";
-import type { Flame } from "./Flame.js";
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
@@ -7,45 +6,47 @@ export class Campfire extends Block {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 30;
         private static readonly Z_IDX: number = 0;
-        private static readonly FLAME_OFFSET_X: number = 0;
-        private static readonly FLAME_OFFSET_Y: number = -20;
-        private static readonly RENDER_WIDTH: number = 1 / 20;
-        private static readonly RENDER_HEIGHT: number = 1 / 15;
 
         
         private emitTimer: number;
         private animTimer: number;
+        private frame: number;
         private lit: boolean;
+        private inactiveImage: HTMLImageElement;
+        private flameImages: HTMLImageElement[];
 
-        private flame: Flame;
-        private inactiveSprite: Sprite;
 
-        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flame: Flame){
-                super(worldX,worldY,speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
+        /**
+         * Creates an unlit Campfire at the specified world coordinates.
+         * @param worldX the initial horiontal world position.
+         * @param worldY the intiial vertical world position.
+         * @param speed the movement speed.
+         * @param inactiveImage inactiveImage the image shown while the Campfire is unlit.
+         * @param flameImages flameImages the burning animation frames shown while the Campfire is lit.
+         */
+        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[]){
+
+                super(worldX,worldY, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
+                this.frame = 0;
                 this.lit = false;
 
-                this.flame = flame;
-                this.inactiveSprite = inactiveSprite;
+                this.inactiveImage = inactiveImage;
+                this.flameImages = [...flameImages];
         }
-        /** Gets the sprite for the current animation frame. */
-        public override get sprite(): Sprite { return this.sprites[this.frame] ?? this.sprites[0]; }
-        /** Gets whether the Campfire should be rendered. */
-        public override get visibility(): boolean { return this.isActive; }
 
         /** Ignites the Campfire. */
         public ignite(): void {
                 if (this.lit) return;
 
                 this.lit = true;
-                this.flame.setLit(true);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
 
-                this.flame.resetAnimation();
+                this.resetAnimation();
         }
 
         /** Extinguishes the Campfire. */
@@ -53,15 +54,16 @@ export class Campfire extends Block {
                 if (!this.lit) return;
 
                 this.lit = false;
-                this.flame.setLit(false);
                 this.emitTimer = 0;
                 this.animTimer = 0;
 
         }
 
-        /** Updates flame animation and Smoke emission. */
+        /** Checks nearby objects, then updates flame animation and Smoke emission. */
         public override update(): void {
-                this.syncFlamePosition();
+                // each entity checks its own neighbours and handles the interaction itself
+
+                for (const n of this.grid.getNearby(this)) if (n != this) this.interact(n);
 
                 if (!this.lit) return;
 
@@ -73,22 +75,6 @@ export class Campfire extends Block {
                         this.emitSmoke();
                         this.emitTimer = 0;
                 }
-        }
-
-        /** Advances the flame animation. */
-        private updateFlame(): void {
-                this.animTimer++;
-
-                if (this.animTimer >= Campfire.ANIM_INTERVAL) {
-                        this.flame.advanceFrame();
-                        this.animTimer = 0;
-                }
-        }
-
-        /** Requests a SmokeParticle from ParticleManager. */
-        private emitSmoke(): void {
-                // TODO: Request a SmokeParticle from ParticleManager.
-                // TODO: Use the Campfire's current world position.
         }
 
         /**
@@ -104,47 +90,29 @@ export class Campfire extends Block {
                 if ("canExtinguishCampfire" in o && o.canExtinguishCampfire == true) this.extinguish();
         }
 
-        /** Get current sprite representing the Campfire's current state. */
-        public override get sprite(): Sprite { return this.inactiveSprite; }
+	/** Gets whether the Campfire should be rendered. */
+	public override get visibility(): boolean { return this.isActive; }
 
-        /** Sync the Flame positioning with the Campfire position.  */
-        private syncFlamePosition(): void {
-                this.flame.setPosition(this.worldX + Campfire.FLAME_OFFSET_X, this.worldY + Campfire.FLAME_OFFSET_Y);
-        }
+	/** Gets the image for the Campfire's current state (inactive, or the current flame frame). */
+	public override get image(): HTMLImageElement {
+		if (!this.lit) return this.inactiveImage;
 
-        /** Sync the Flame and Campfire positions when dragging the object.  */
-        public override drag(x: number, y: number): void {
-                super.drag(x,y);
-                this.syncFlamePosition();
-        }
+		return this.flameImages[this.frame] ?? this.inactiveImage;
+	}
 
+	/** Advances the flame animation. */
+	private updateFlame(): void {
+		this.animTimer++;
 
-        /**
-         * Changes whether the Flame is burning.
-         * @param lit whether the Campfire is ignited.
-         */
-        public setLit(lit: boolean): void {
-                this.lit = lit;
-        }
-
-        /**
-         * Updates the Flame's position to follow its Campfire.
-         * @param x new real-space horizontal coordinate.
-         * @param y new real-space vertical coordinate.
-         */
-        public setPosition(x: number, y: number): void {
-                this._x = x;
-                this._y = y;
-
-                this._dstX = x;
-                this._dstY = y;
-
-                this.syncRenderPosition();
-        }
+		if (this.animTimer >= Campfire.ANIM_INTERVAL) {
+			this.advanceFrame();
+			this.animTimer = 0;
+		}
+	}
 
         /** Advances to the next animation frame. */
         public advanceFrame(): void {
-                this.frame = (this.frame + 1) % this.sprites.length;
+                this.frame = (this.frame + 1) % this.flameImages.length;
         }
 
         /** Resets the animation to its first frame. */
@@ -152,4 +120,9 @@ export class Campfire extends Block {
                 this.frame = 0;
         }
 
+	/** Creates a SmokeParticle at the Campfire's position. */
+	private emitSmoke(): void {
+		// TODO: create `new SmokeParticle(...)` at the Campfire's current world position, then register it with EntityManager.spawnEntity(particle, grid).
+		// Entity has no EntityManager reference yet; needs injecting or a singleton accessor.
+	}
 }
