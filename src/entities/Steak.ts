@@ -8,11 +8,11 @@ type CookingImages = [
 
 /** Represents a Food Entity that can be cooked by Smoke. */
 export class Steak extends Food {
+        private static readonly RENDER_WIDTH: number = 1 / 20;
+        private static readonly RENDER_HEIGHT: number = 1 / 30;
         private static readonly MAX_COOK_HP: number = 180;
         private static readonly COOK_HP_PER_STAGE: number = 20;
         private static readonly EMIT_INTERVAL: number = 5;
-        private static readonly RENDER_WIDTH: number = 1 / 20;
-        private static readonly RENDER_HEIGHT: number = 1 / 30;
         private cookHp: number;
         private images: CookingImages;
         private emitTimer: number;
@@ -22,10 +22,12 @@ export class Steak extends Food {
          * Creates a Steak at the specified world coordinates.
          * @param worldX the initial horizontal world position.
          * @param worldY the initial vertical world position.
+         * @param speed the movement speed.
          * @param images the nine cooking-stage sprites.
+         * @param zIdx the render layer.
          */
         constructor(worldX: number, worldY: number, speed: number, images: CookingImages, zIdx: number) {
-                super(worldX, worldY, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
+                super(worldX, worldY, Infinity, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
 
                 this.cookHp = 0;
                 this.images = [...images] as CookingImages;
@@ -33,8 +35,12 @@ export class Steak extends Food {
                 this.exposed = false;
         }
 
-        /** Updates cooking progression and visual particle emission. */
+        /** Checks nearby objects, then updates cooking progression and visual particle emission. */
         public override update(): void {
+                // each entity checks its own neighbours (SpatialGrid) and handles the interaction itself
+
+                for (const n of this.grid.getNearby(this)) if (n != this) this.interact(n);
+
                 if (this.exposed){
                         this.emitTimer++;
 
@@ -79,7 +85,8 @@ export class Steak extends Food {
 
         /** Requests a CookingParticle from ParticleManager. */
         private emitCookingParticle(): void {
-                // TODO: Request a CookingParticle from ParticleManager.
-                // TODO: Pass Steak's current position and cooking stage.
+                // create 'new CookingParticle(...)' at Steak's position and cooking stage
+                // register new object with EntityManager.spawnEntity(particle,grid);
+                // Entity has no EntityManager ref yet, needs singleton accessor or injecting
         }
 }
