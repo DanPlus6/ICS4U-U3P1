@@ -21,7 +21,9 @@ export class RenderManager {
          * sorted rendering queue referencing active renderable game elements
          * for implementing layering
          */
-        private rQueue: Renderable[] = [];
+        private queue: Renderable[] = [];
+        /** whether queue was updated; this is to avoid re-sorting queue each frame */
+        private updated = false;
 
         private constructor() {
                 this.cv = document.getElementById(CONFIG.CANVAS_ID) as HTMLCanvasElement;
@@ -31,7 +33,7 @@ export class RenderManager {
                 this.cvw = this.cv.clientWidth;
         }
 
-        /**
+        /**id
          * (lazy-load) get instance of RenderManager singleton
          */
         public static inst(): RenderManager {
@@ -59,20 +61,30 @@ export class RenderManager {
                         console.error("[RenderManager.renderFrame()]: `ctx` 2d canvas renderind context unavailable");
                         return;
                 }
-
-                this.rQueue.sort((a, b) => a.rzIdx - b.rzIdx);
-                this.rQueue.forEach(gmElem => {
-                        gmElem.render(this.ctx);
-                });
-
+                if (this.updated) this.queue.sort((a, b) => a.rzIdx - b.rzIdx);
+                for (const e of this.queue) e.render(this.ctx);
+                this.updated = false;
         }
 
         /** clears the entire game canvas */
-        public clear(): void {
+        private clearCv(): void {
                 if (!this.ctx) {
                         console.error("[RenderManager.clear()]: `ctx` 2d canvas renderind context unavailable");
                         return;
                 }
                 this.ctx.clearRect(0, 0, this.cvw, this.cvh);
+        }
+
+        /** adds a renderable element to the view-layer (render-queue) */
+        public add(e: Renderable): void {
+                this.queue.push(e);
+                this.updated = true;
+        }
+
+        /** removes a renderable element to the view-layer (render-queue) */
+        public remove(e: Renderable): void {
+                for (let i = 0; i < this.queue.length; ++i) {
+                        if (this.queue[i]!.id == e.id) this.queue.splice(i,1);
+                }
         }
 }
