@@ -63,6 +63,9 @@ export abstract class RenderableEntity extends Entity implements Renderable {
         /** Gets the rendering priority of the object. */
         public get zIdx(): number { return this._zIdx; }
 
+        /** Gets the rendering priority (name required by Renderable). */
+        public get rzIdx(): number { return this._zIdx; }
+        
 	/** Gets the render color red value (0-255). Entities are drawn from images, so no tint. */
 	public get rcR(): number { return 255; }
 
