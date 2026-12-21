@@ -10,6 +10,12 @@
     - currently:
         - obj +method: start & end drag, -method: get mouse x,y from InputManager and sync pos
 
+    - DECISION:
+        - SpatialGrid is used to check for collision and also user clicks
+        - new class: ClickManager
+        - when user click, InputManager hears it and sends signal to ClickManager
+        - ClickManager gets clicked Entities from SpatialGrid 
+
 - finalize Nuke
     - make only Nuke can call EntityManager.clear() !?
     - Entity(ies) need cleanup method to be called on removal??
