@@ -1,4 +1,7 @@
+import { Entity } from "./Entity.js";
 import type { Renderable } from "../graphics/Renderable.js";
+import type { AssetLoader } from "../graphics/AssetLoader.js";
+import { RenderManager } from "../core/RenderManager.js";
 
 /** Base class for Entities that can be rendered.*/
 export abstract class RenderableEntity extends Entity implements Renderable {
@@ -18,6 +21,7 @@ export abstract class RenderableEntity extends Entity implements Renderable {
          * Creates a RenderableEntity.
          * @param x initial real-space x coordinate.
          * @param y initial real-space y coordinate.
+         * @param life remaining lifetime in ticks (Infinity for entities that never expire.).
          * @param speed movement speed.
          * @param rw render width as a viewport fraction.
          * @param rh render height as a viewport fraction.
@@ -59,6 +63,18 @@ export abstract class RenderableEntity extends Entity implements Renderable {
         /** Gets the rendering priority of the object. */
         public get zIdx(): number { return this._zIdx; }
 
+	/** Gets the render color red value (0-255). Entities are drawn from images, so no tint. */
+	public get rcR(): number { return 255; }
+
+	/** Gets the render color green value (0-255). Entities are drawn from images, so no tint. */
+	public get rcG(): number { return 255; }
+
+	/** Gets the render color blue value (0-255). Entities are drawn from images, so no tint. */
+	public get rcB(): number { return 255; }
+
+	/** Gets the render alpha/opacity value (0.0-1.0). */
+	public get rcA(): number { return this.alpha; }
+
         /** Gets whether the Entity should be rendered. */
         public get visibility(): boolean { return true; }
 
@@ -74,9 +90,10 @@ export abstract class RenderableEntity extends Entity implements Renderable {
                 this._ry = this.worldY + this._ryOffset;
         }
 
-        /** Updates particle motion and synchronizes its render position. */
+        /** Moves the Entity by its velocity and synchronizes its render position. */
         protected updateMotion(): void {
-                this.motion.update();
+                this._x += this._vx;
+                this._y += this._vy;
                 this.syncRenderPosition();
         }
         
@@ -97,5 +114,15 @@ export abstract class RenderableEntity extends Entity implements Renderable {
                 if (this.life > 0) this.life--;
         }
 
-        public render(ctx: CanvasRenderingContext2D): void {};
+        public render(ctx: CanvasRenderingContext2D): void {
+                const img: HTMLImageElement = this.image;
+		if (!this.visibility || !img.complete || img.naturalWidth === 0) return;
+
+		const rm: RenderManager = RenderManager.inst();
+
+		ctx.save();
+		ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+		ctx.drawImage(img, this._rx, this._ry, this._rw * rm.cvw, this._rh * rm.cvh);
+		ctx.restore();
+        };
 }
