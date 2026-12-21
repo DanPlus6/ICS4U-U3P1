@@ -1,3 +1,4 @@
+import { parseArgs } from "node:util";
 import { CONFIG } from "../CONFIG.ts";
 import type { Entity } from "../entities/Entity.ts";
 
@@ -26,16 +27,23 @@ export class SpatialGrid {
         private constructor() {
                 this._vw = document.documentElement.clientWidth;
                 this._vh = document.documentElement.clientHeight;
-                
+
                 this._cw = CONFIG.SPATIAL_CELL_WIDTH;
                 this._ch = CONFIG.SPATIAL_CELL_HEIGHT;
 
                 this._grid = new Map<string, Entity[]>();
 
                 // pre-allocate cells of spatial grid 
-                // final "edge" cells use remainder dimension if cannot fit
-                for (let x = 0; x < ((this._vw + this._cw - 1) / this._cw); ++x) {
-                        for (let y = 0; y < ((this._vh + this._ch - 1) / this._ch); ++y) {
+                for (
+                        let x = 0; 
+                        x < ((this._vw + this._cw - 1) / this._cw); 
+                        ++x
+                ) {
+                        for (
+                                let y = 0; 
+                                y < ((this._vh + this._ch - 1) / this._ch); 
+                                ++y
+                        ) {
                                 this._grid.set(`${x},${y}`, new Array<Entity>());
                         }
                 }
@@ -60,15 +68,12 @@ export class SpatialGrid {
          */
         public insert(e: Entity): void {
                 if (this._grid) {
-                        const k: string = this.posToKey(e.x, e.y);
-                        this._grid.get(k)!.push(e);
+                        this._grid.get(this.posToKey(e.x, e.y))!.push(e);
                 }
         }
 
         /** 
          * Remove an entity from the spatial grid
-         * 
-         * # NOTE: Entity's attributes are mutable so direct comparison (i.e Array.indexOf) will NOT WORK
          * 
          * @param e entity to be removed
          */
@@ -76,71 +81,99 @@ export class SpatialGrid {
                 const k: string = this.posToKey(e.x, e.y);
                 const cell: Entity[] = this._grid.get(k) ?? [];
 
-                const idx: number = cell!.indexOf(e);
-                if (idx != -1) cell!.splice(idx, 1);
+                for (let i = 0; i < cell.length; ++i) {
+                        if (cell[i]!.id == e.id) cell.splice(i,1);
+                }
         }
 
         /**
          * Update an entity's position in the spatial grid if they have moved to a different cell
          * 
-         * # NOTE: Entity's attributes are mutable so direct comparison (i.e Array.indexOf) will NOT WORK
-         * 
-         * @param ox old x coordinate
-         * @param oy old y coordinate
-         * @param e object containing current updated entity
+         * @param ox original x coordinate
+         * @param oy original y coordinate
+         * @param e current (updated) entity object
          */
-        public move(ox: number, oy: number, e: Entity): void {
-                const ok: string = this.posToKey(ox, oy);
-                const nk: string = this.posToKey(e.x, e.y);
+        public move(ogx: number, ogy: number, e: Entity): void {
+                // validate input
+                if (this.ivd(ogx) || this.ivd(ogy) || this.ivd(e.x) || this.ivd(e.y)) {
+                        console.error(`[SpatialGrid.move()]: invalid old coords or new coords: ${ogx},${ogy},${e}`);
+                        return;
+                }
+
+                // coords to cellkeys
+                const oldK: string = this.posToKey(ogx, ogy);
+                const newK: string = this.posToKey(e.x, e.y);
 
                 // update grid only when the entity changed cells
-                if (ok != nk) {
+                if (oldK != newK) {
                         this.remove(e);
                         this.insert(e);
                 }
         }
 
         /**
-         * Get entities nearby an entitiy or location
-         * @param e the focus entity
-         * @param x real-space x coordinate
-         * @param y real-space y coordinate
-         * @returns array of references to entities in same spatial and nearby spatial cells
+         * Get entities nearby of a position
+         * @param x x coordinate
+         * @param y y coordinate
+         * @param r (positive) radius of cells surrounding containing cell of a position to check; fallback 0 on 
+         * failure, meaning only check containing cell of provided position
+         * @returns array of references to entities in nearby spatial cells; fallback empty arr on error
          */
-        public getNearby(e?: Entity, x?: number, y?: number): Entity[] {
-                const nearby: Entity[] = [];
-                if (!e && x === undefined && y === undefined) return [];
+        public getNearby(x: number, y: number, r: number = 1): Entity[] {
+                const nearbyE: Entity[] = [];
 
+                // validate input
+                if (this.ivd(x) || this.ivd(y)) {
+                        console.error(`[SpatialGrid.getNearby()]: invalid coords given: ${x},${y}`);
+                        return [];
+                }
+                r = Math.abs(r ?? 0);
+
+                // get center/containing cell's cellkey
+                const [cx, cy]: readonly number[] = this.posToKey(x, y).split(',').map(Number);
+                if (this.ivd(cx) || this.ivd(cy)) {
+                        console.error(`[SpatialGrid.getNearby()]: invalid cellkey got: [${x},${y}]`);
+                        return [];
+                }
+                
                 // check adjacent and current cells
-                for (let dx = -1; dx <= 1; dx++) {
-                        for (let dy = -1; dy <= 1; dy++) {
-                                const k = this.posToKey(
-                                        (e.x ?? x) + dx*this._cw,
-                                        (e.y ?? y) + dy*this._ch
+                for (let dx = -r; dx <= r; dx++) {
+                        for (let dy = -r; dy <= r; dy++) {
+                                nearbyE.push(
+                                        ...this._grid.get(`${cx! + dx},${cy! + dy}`) ?? []
                                 );
-                                // only append neighbors from cells that exist
-                                if (this._grid.has(k)) nearby.push(...this._grid.get(k) ?? []);
                         }
                 }
 
-                return nearby;
+                return nearbyE;
         }
-        
+
         /**
          * Get cell key pointing to the cell housing a requested location
          * @param x x coordinate
          * @param y y coordinate
-         * @returns cell key of location
+         * @returns cell key of location; fallback '0,0' on error
          */
         private posToKey(x: number, y: number): string {
-                if (
-                        typeof x == 'undefined' || x == null || x < 0
-                        || typeof y == 'undefined' || y == null || y < 0
-                ) {
-                        console.error(`SpatialGrid._posToKey(): invalid params {${x},${y}}`);
+                // validate input
+                if (this.ivd(x) || this.ivd(y)) {
+                        console.error(`[SpatialGrid._posToKey()]: invalid x or y; supplied {${x},${y}}`);
                         return '0,0';
                 }
-                return `${((x+this._cw-1)/this._cw)}, ${((y+this._ch-1)/this._ch)}`;
+                return `${(x + this._cw - 1) / this._cw}, ${(y + this._ch - 1) / this._ch}`;
+        }
+
+        /**
+         * unified argument validator for SpatialGrid methods
+         * @param n value to check
+         * @returns true if value is INVALID and false if it's VALID
+         */
+        private ivd(n: number | undefined): boolean {
+                if (typeof n != 'number') return true;
+                if (isNaN(n)) return true;
+                if (n < 0) return true;
+
+                return false;
         }
 }
 
