@@ -36,7 +36,7 @@ export class SmokeParticle extends RenderableEntity {
         /** Updates Smoke movement and remaining lifetime. */
         public override update(): void {
 		// Each entity checks its own neighbours (SpatialGrid) and handles the interaction itself.
-		for (const n of this.grid.getNearby(this)) if (n !== this) this.interact(n);
+		this.interactWithNearby();
 
                 if(!this.stationary) this.updateMotion();
 

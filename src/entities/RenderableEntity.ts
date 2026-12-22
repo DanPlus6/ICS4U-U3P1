@@ -1,6 +1,5 @@
 import { Entity } from "./Entity.js";
 import type { Renderable } from "../graphics/Renderable.js";
-import type { AssetLoader } from "../graphics/AssetLoader.js";
 import { RenderManager } from "../core/RenderManager.js";
 
 /** Base class for Entities that can be rendered.*/
@@ -15,7 +14,6 @@ export abstract class RenderableEntity extends Entity implements Renderable {
         protected _rh: number;
         protected alpha: number = 1;
         protected _zIdx: number;
-        protected assets: AssetLoader;
 
         /**
          * Creates a RenderableEntity.
@@ -125,7 +123,7 @@ export abstract class RenderableEntity extends Entity implements Renderable {
 
 		ctx.save();
 		ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
-		ctx.drawImage(img, this._rx, this._ry, this._rw * rm.cvw, this._rh * rm.cvh);
+		ctx.drawImage(img, this._rx * rm.cvw, this._ry * rm.cvh, this._rw * rm.cvw, this._rh * rm.cvh);
 		ctx.restore();
         };
 
@@ -133,9 +131,7 @@ export abstract class RenderableEntity extends Entity implements Renderable {
         public overlaps(other: Entity): boolean {
                 if (!RenderableEntity.hasSize(other)) return false;
 
-                const { cvw, cvh } = RenderManager.inst();
-
-                return this.worldX < other.worldX + other.rw * cvw && other.worldX < this.worldX + this.rw * cvw && this.worldY < other.worldY + other.rh * cvh && other.worldY < this.worldY + this.rh * cvh;
+                return this.worldX < other.worldX + other.rw && other.worldX < this.worldX + this.rw && this.worldY < other.worldY + other.rh && other.worldY < this.worldY + this.rh;
         }
 
         /** Calls interact() for every active Entity that is touching this one. */

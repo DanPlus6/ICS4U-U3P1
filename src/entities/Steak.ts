@@ -39,7 +39,7 @@ export class Steak extends Food {
         public override update(): void {
                 // each entity checks its own neighbours (SpatialGrid) and handles the interaction itself
 
-                for (const n of this.grid.getNearby(this)) if (n != this) this.interact(n);
+                this.interactWithNearby();
 
                 if (this.exposed){
                         this.emitTimer++;
