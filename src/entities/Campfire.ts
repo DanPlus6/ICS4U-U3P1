@@ -1,4 +1,7 @@
+import { AssetLoader } from "../graphics/AssetLoader.js";
 import { Block } from "./Block.js";
+import type { Entity } from "./Entity.js";
+import { SmokeParticle } from "./SmokeParticle.js";
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
@@ -14,6 +17,7 @@ export class Campfire extends Block {
         private lit: boolean;
         private inactiveImage: HTMLImageElement;
         private flameImages: HTMLImageElement[];
+        private spawn: (e: Entity) => void;
 
 
         /**
@@ -23,8 +27,9 @@ export class Campfire extends Block {
          * @param speed the movement speed.
          * @param inactiveImage inactiveImage the image shown while the Campfire is unlit.
          * @param flameImages flameImages the burning animation frames shown while the Campfire is lit.
+         * @param spawn adds a new particle to the simulation.
          */
-        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[]){
+        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[], smokeImages: [HTMLImageElement, ...HTMLImageElement[]], spawn: (e: Entity) => void){
 
                 super(worldX,worldY, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
@@ -35,6 +40,7 @@ export class Campfire extends Block {
 
                 this.inactiveImage = inactiveImage;
                 this.flameImages = [...flameImages];
+                this.spawn = spawn;
         }
 
         /** Ignites the Campfire. */
@@ -122,7 +128,7 @@ export class Campfire extends Block {
 
 	/** Creates a SmokeParticle at the Campfire's position. */
 	private emitSmoke(): void {
-		// TODO: create `new SmokeParticle(...)` at the Campfire's current world position, then register it with EntityManager.spawnEntity(particle, grid).
-		// Entity has no EntityManager reference yet; needs injecting or a singleton accessor.
+		const images = AssetLoader.inst().get("smoke") as [HTMLImageElement, ...HTMLImageElement[]];
+                this.spawn(new SmokeParticle(this.worldX, this.worldY - 0.012, 0, -0.005, 100, images));
 	}
 }

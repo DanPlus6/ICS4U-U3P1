@@ -1,3 +1,6 @@
+import { AssetLoader } from "../graphics/AssetLoader.js";
+import { CookingParticle } from "./CookingParticle.js";
+import type { Entity } from "./Entity.js";
 import { Food } from "./Food.js";
 
 type CookingImages = [
@@ -17,6 +20,7 @@ export class Steak extends Food {
         private images: CookingImages;
         private emitTimer: number;
         private exposed: boolean;
+        private spawn: (e: Entity) => void;
 
         /**
          * Creates a Steak at the specified world coordinates.
@@ -25,14 +29,16 @@ export class Steak extends Food {
          * @param speed the movement speed.
          * @param images the nine cooking-stage sprites.
          * @param zIdx the render layer.
+         * @param spawn adds a new particle to the simulation.
          */
-        constructor(worldX: number, worldY: number, speed: number, images: CookingImages, zIdx: number) {
+        constructor(worldX: number, worldY: number, speed: number, images: CookingImages, zIdx: number, spawn: (e: Entity) => void) {
                 super(worldX, worldY, Infinity, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
 
                 this.cookHp = 0;
                 this.images = [...images] as CookingImages;
                 this.emitTimer = 0;
                 this.exposed = false;
+                this.spawn = spawn;
         }
 
         /** Checks nearby objects, then updates cooking progression and visual particle emission. */
@@ -85,8 +91,7 @@ export class Steak extends Food {
 
         /** Requests a CookingParticle from ParticleManager. */
         private emitCookingParticle(): void {
-                // create 'new CookingParticle(...)' at Steak's position and cooking stage
-                // register new object with EntityManager.spawnEntity(particle,grid);
-                // Entity has no EntityManager ref yet, needs singleton accessor or injecting
+                const images = AssetLoader.inst().get("cooking") as [HTMLImageElement, ...HTMLImageElement[]];
+                this.spawn(new CookingParticle(this.worldX, this.worldY, 20, images, this.getCookingStage(), 10));
         }
 }
