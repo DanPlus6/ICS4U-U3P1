@@ -62,7 +62,7 @@ export class Steak extends Food {
          */
         public override interact(o: object): void {
                 if ("canCookFood" in o && o.canCookFood == true){
-                        if (this.cookHp < Steak.MAX_COOK_HP){
+                        if (!this.exposed && this.cookHp < Steak.MAX_COOK_HP){
                                 this.increaseCookHp();
                                 this.exposed = true;
                         }

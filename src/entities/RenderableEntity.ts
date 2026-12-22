@@ -128,4 +128,23 @@ export abstract class RenderableEntity extends Entity implements Renderable {
 		ctx.drawImage(img, this._rx, this._ry, this._rw * rm.cvw, this._rh * rm.cvh);
 		ctx.restore();
         };
+
+        /** Whether this Entity's box touches another's. */
+        public overlaps(other: Entity): boolean {
+                if (!RenderableEntity.hasSize(other)) return false;
+
+                const { cvw, cvh } = RenderManager.inst();
+
+                return this.worldX < other.worldX + other.rw * cvw && other.worldX < this.worldX + this.rw * cvw && this.worldY < other.worldY + other.rh * cvh && other.worldY < this.worldY + this.rh * cvh;
+        }
+
+        /** Calls interact() for every active Entity that is touching this one. */
+        protected interactWithNearby(): void {
+                for (const n of this.grid.getNearby(this)) if (n != this && n.isActive && this.overlaps(n)) this.interact(n);
+        }
+
+        /** Whether an Entity has a size that can be overlapped. */
+        private static hasSize(e: Entity): e is RenderableEntity {
+                return "rw" in e && "rh" in e;
+        }
 }
