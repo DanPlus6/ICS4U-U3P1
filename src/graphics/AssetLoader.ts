@@ -52,7 +52,7 @@ export class AssetLoader {
 		 * @param ext image file extension (no dot).
 		 * @returns resolves `true` when ALL sprites are ready, or `false` (after console.error-ing every problem) if any failed.
 		 */
-		public loadAll(manifest: SpriteManifest, onProgress?: (loaded: number, total: number) => void, root: string = "assets", ext: string = "png"): Promise<boolean> {
+		public loadAll(manifest: SpriteManifest, onProgress?: (loaded: number, total: number) => void, root: string = "assets/img", ext: string = "png"): Promise<boolean> {
 				if (this.loading) return this.loading;
 
 				this.loading = this.load(manifest, onProgress, root, ext).then(ok => {
