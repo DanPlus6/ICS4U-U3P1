@@ -1,11 +1,13 @@
-import { Particle } from "./Particle.js";
-import type { Sprite } from "./Sprite.js";
+import { RenderableEntity } from "./RenderableEntity.js";
+
+type CookingParticleImages = [HTMLImageElement, ...HTMLImageElement[]];
 
 /** Represents a visual-only particle emitted by cooking Food. */
-export class CookingParticle extends Particle {
+export class CookingParticle extends RenderableEntity {
         private static readonly RENDER_WIDTH: number = 1 / 100;
         private static readonly RENDER_HEIGHT: number = 1 / 100;
 
+        private images: CookingParticleImages;
         private cookingStage: number;
 
         /**
@@ -16,10 +18,12 @@ export class CookingParticle extends Particle {
          * @param sprites available cooking particle sprites.
          * @param cookingStage Steak's cooking stage when emitted.
          */
-        constructor(x: number, y: number, life: number, sprites: [Sprite, ...Sprite[]], cookingStage: number, zIdx: number = 0){
-                super(x, y, life, sprites, CookingParticle.RENDER_WIDTH, CookingParticle.RENDER_HEIGHT, zIdx);
+        constructor(x: number, y: number, life: number, images: CookingParticleImages, cookingStage: number, zIdx: number = 0){
+                super(x, y, life, 0, CookingParticle.RENDER_WIDTH, CookingParticle.RENDER_HEIGHT, zIdx);
 
-                if (cookingStage < 0 || cookingStage >= this.sprites.length){
+                this.images = images;
+
+                if (cookingStage < 0 || cookingStage >= this.images.length){
                         console.error("Invalid CookingParticle stage.");
                         this.cookingStage = 0;
                 }
@@ -31,10 +35,14 @@ export class CookingParticle extends Particle {
         /** Updates the visual particle. */
         public override update(): void {
                 this.decreaseLife();
+                if (this.isExpired()) this.deactivate();
         }
 
-        /** Provides the rendering information for this particle. */
-        public override get sprite(): Sprite {
-                return this.sprites[this.cookingStage] ?? this.sprites[0];
-        }
+	/** Visual-only: does not interact with other simulation objects. */
+	public override interact(o: object): void {}
+
+	/** Gets the image for the cooking stage this particle was emitted at. */
+	public override get image(): HTMLImageElement {
+		return this.images[this.cookingStage] ?? this.images[0];
+	}
 }

@@ -1,6 +1,7 @@
-import type { Sprite } from "../graphics/Sprite.js";
+import { AssetLoader } from "../graphics/AssetLoader.js";
 import { Block } from "./Block.js";
-import type { Flame } from "./Flame.js";
+import type { Entity } from "./Entity.js";
+import { SmokeParticle } from "./SmokeParticle.js";
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
@@ -8,41 +9,50 @@ export class Campfire extends Block {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 30;
         private static readonly Z_IDX: number = 0;
-        private static readonly FLAME_OFFSET_X: number = 0;
-        private static readonly FLAME_OFFSET_Y: number = -20;
+
         
         private emitTimer: number;
         private animTimer: number;
+        private frame: number;
         private lit: boolean;
+        private inactiveImage: HTMLImageElement;
+        private flameImages: HTMLImageElement[];
+        private spawn: (e: Entity) => void;
 
-        private flame: Flame;
-        private inactiveSprite: Sprite;
 
-        constructor(worldX: number, worldY: number, speed: number, inactiveSprite: Sprite, flame: Flame){
-                super(worldX,worldY,speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
+        /**
+         * Creates an unlit Campfire at the specified world coordinates.
+         * @param worldX the initial horiontal world position.
+         * @param worldY the intiial vertical world position.
+         * @param speed the movement speed.
+         * @param inactiveImage inactiveImage the image shown while the Campfire is unlit.
+         * @param flameImages flameImages the burning animation frames shown while the Campfire is lit.
+         * @param spawn adds a new particle to the simulation.
+         */
+        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[], smokeImages: [HTMLImageElement, ...HTMLImageElement[]], spawn: (e: Entity) => void){
+
+                super(worldX,worldY, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
+                this.frame = 0;
                 this.lit = false;
 
-                this.flame = flame;
-                this.inactiveSprite = inactiveSprite;
+                this.inactiveImage = inactiveImage;
+                this.flameImages = [...flameImages];
+                this.spawn = spawn;
         }
-
-        /** Gets whether the Campfire should be rendered. */
-        public override get visibility(): boolean { return this.isActive; }
 
         /** Ignites the Campfire. */
         public ignite(): void {
                 if (this.lit) return;
 
                 this.lit = true;
-                this.flame.setLit(true);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
 
-                this.flame.resetAnimation();
+                this.resetAnimation();
         }
 
         /** Extinguishes the Campfire. */
@@ -50,15 +60,16 @@ export class Campfire extends Block {
                 if (!this.lit) return;
 
                 this.lit = false;
-                this.flame.setLit(false);
                 this.emitTimer = 0;
                 this.animTimer = 0;
 
         }
 
-        /** Updates flame animation and Smoke emission. */
+        /** Checks nearby objects, then updates flame animation and Smoke emission. */
         public override update(): void {
-                this.syncFlamePosition();
+                // each entity checks its own neighbours and handles the interaction itself
+
+                this.interactWithNearby();
 
                 if (!this.lit) return;
 
@@ -70,22 +81,6 @@ export class Campfire extends Block {
                         this.emitSmoke();
                         this.emitTimer = 0;
                 }
-        }
-
-        /** Advances the flame animation. */
-        private updateFlame(): void {
-                this.animTimer++;
-
-                if (this.animTimer >= Campfire.ANIM_INTERVAL) {
-                        this.flame.advanceFrame();
-                        this.animTimer = 0;
-                }
-        }
-
-        /** Requests a SmokeParticle from ParticleManager. */
-        private emitSmoke(): void {
-                // TODO: Request a SmokeParticle from ParticleManager.
-                // TODO: Use the Campfire's current world position.
         }
 
         /**
@@ -101,17 +96,39 @@ export class Campfire extends Block {
                 if ("canExtinguishCampfire" in o && o.canExtinguishCampfire == true) this.extinguish();
         }
 
-        /** Get current sprite representing the Campfire's current state. */
-        public override get sprite(): Sprite { return this.inactiveSprite; }
+	/** Gets whether the Campfire should be rendered. */
+	public override get visibility(): boolean { return this.isActive; }
 
-        /** Sync the Flame positioning with the Campfire position.  */
-        private syncFlamePosition(): void {
-                this.flame.setPosition(this.worldX + Campfire.FLAME_OFFSET_X, this.worldY + Campfire.FLAME_OFFSET_Y);
+	/** Gets the image for the Campfire's current state (inactive, or the current flame frame). */
+	public override get image(): HTMLImageElement {
+		if (!this.lit) return this.inactiveImage;
+
+		return this.flameImages[this.frame] ?? this.inactiveImage;
+	}
+
+	/** Advances the flame animation. */
+	private updateFlame(): void {
+		this.animTimer++;
+
+		if (this.animTimer >= Campfire.ANIM_INTERVAL) {
+			this.advanceFrame();
+			this.animTimer = 0;
+		}
+	}
+
+        /** Advances to the next animation frame. */
+        public advanceFrame(): void {
+                this.frame = (this.frame + 1) % this.flameImages.length;
         }
 
-        /** Sync the Flame and Campfire positions when dragging the object.  */
-        public override drag(x: number, y: number): void {
-                super.drag(x,y);
-                this.syncFlamePosition();
+        /** Resets the animation to its first frame. */
+        public resetAnimation(): void {
+                this.frame = 0;
         }
+
+	/** Creates a SmokeParticle at the Campfire's position. */
+	private emitSmoke(): void {
+		const images = AssetLoader.inst().get("smoke") as [HTMLImageElement, ...HTMLImageElement[]];
+                this.spawn(new SmokeParticle(this.worldX, this.worldY - 0.012, 0, -0.005, 100, images));
+	}
 }
