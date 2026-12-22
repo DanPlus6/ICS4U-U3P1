@@ -7,7 +7,7 @@ export class FlintAndSteel extends ToolItem{
         /** The render height of the FlintAndSteel */
         private static readonly RENDER_WIDTH: number = 1/17;
         /** The render width of the FlintAndSteel */
-        private static readonly RENDER_HEIGHT: number = 3/16;
+        private static readonly RENDER_HEIGHT: number = 1/17;
         /** The emission interval for the sparks */
         private _emitInterval: number = 10;
         /** The velocity of how fast the object is being shot */
