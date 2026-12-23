@@ -6,29 +6,45 @@ export class EntityManager{
         /** The current entity count */
         private entCount: number = 0;
         /** All active entities */
-        private active: Entity[];
-        /** Spawn an Entity in the Spatial Grid */
+        private _active: Entity[];
+
+        get active(): Entity[]{
+                return this._active;
+        }
+        /**
+         * Spawns an entity in the Spatial Grid
+         * @param e The entity that is being spawned
+         * @param grid The Spatial Grid for the Entity to be spawned in
+         */
         public spawnEntity(e: Entity, grid: SpatialGrid): void{
-                this.active.push(e);
+                this._active.push(e);
                 grid.insert(e);
                 this.entCount++;
         }
-        /** Remove an Entity in the Spatial Grid */
+        /**
+         * Removes an Entity in the Spatial Grid
+         * @param e The Entity being removed
+         * @param grid The Spatial Grid where the Entity is removed
+         * @returns when the Entity is removed
+         */
         public remove(e: Entity, grid: SpatialGrid): void{
-                for (let i = 0; i < this.active.length; i++){
-                        if (e == this.active[i]){
+                for (let i = 0; i < this._active.length; i++){
+                        if (e == this._active[i]){
                                 grid.remove(e);
-                                this.active.splice(i, 1);
+                                this._active.splice(i, 1);
                                 this.entCount--;
                                 return;
                         }
                 }
         }
-        /** Clear all Entities in the Spatial Grid */
+        /**
+         * Removes all Entities in the Spatial Grid
+         * @param grid The Spatial Grid where everything is being removed
+         */
         public clear(grid: SpatialGrid): void{
-                for (let i = this.active.length - 1; i >= 0; i++){
-                        grid.remove(this.active[i]!);
-                        this.active.pop();
+                for (let i = this._active.length - 1; i >= 0; i++){
+                        grid.remove(this._active[i]!);
+                        this._active.pop();
                         this.entCount--;
                 }
         }
