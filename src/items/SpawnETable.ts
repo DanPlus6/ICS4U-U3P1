@@ -1,7 +1,9 @@
 import type { Entity } from "../entities/Entity";
+import { ETable } from "../entities/ETable";
 import { AssetLoader } from "../graphics/AssetLoader";
 import { SpawnItem } from "./SpawnItem";
 
+/** Class to spawn the Enchantment Table */
 export class SpawnETable extends SpawnItem{
         /** The render width of the ETable in ratios of viewport */
         private static readonly RENDER_WIDTH = 1/20;
@@ -11,6 +13,7 @@ export class SpawnETable extends SpawnItem{
         private create: (e: Entity) => void;
         /** The sprites of the Enchanting Table */
         private ETableSprites: [HTMLImageElement, ...HTMLImageElement[]];
+
         /**
          * Creates the SpawnETable
          * @param x The x coordinate
@@ -33,8 +36,7 @@ export class SpawnETable extends SpawnItem{
         
         override spawn(): void {
                 this.ETableSprites = AssetLoader.inst().get(`etable`) as [HTMLImageElement, ...HTMLImageElement[]];
-                /** TODO: Create the ETable */
-
+                this.create(new ETable(this.x, this.y, this.ETableSprites[0], this.create));
         }
 
 }
