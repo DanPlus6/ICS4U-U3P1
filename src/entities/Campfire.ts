@@ -131,7 +131,9 @@ export class Campfire extends Block {
 	/** Creates a SmokeParticle at the Campfire's position. */
 	private emitSmoke(): void {
 		const images = AssetLoader.inst().get("smoke") as [HTMLImageElement, ...HTMLImageElement[]];
-                this.spawn(new SmokeParticle(this.worldX, this.worldY - 0.012, 0, -0.005, 100, images));
+                const x = this.worldX + 0.015 + Math.random() * 0.01;
+                const vy = -0.004 - Math.random() * 0.002;
+                this.spawn(new SmokeParticle(x, this.worldY - 0.012, 0, vy, 100, images));
 	}
 
         /** Snaps the Campfire to the simulation grid when it is dropped. */

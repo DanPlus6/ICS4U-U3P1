@@ -92,6 +92,7 @@ export class Steak extends Food {
         /** Requests a CookingParticle from ParticleManager. */
         private emitCookingParticle(): void {
                 const images = AssetLoader.inst().get("cooking") as [HTMLImageElement, ...HTMLImageElement[]];
-                this.spawn(new CookingParticle(this.worldX, this.worldY, 20, images, this.getCookingStage(), 10));
+                const x = this.worldX + Math.random() * (this.rw - 0.01);
+                this.spawn(new CookingParticle(x, this.worldY, 20, images, this.getCookingStage(), 10));
         }
 }
