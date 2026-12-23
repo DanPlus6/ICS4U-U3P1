@@ -6,9 +6,9 @@ import { AssetLoader } from "../graphics/AssetLoader.js";
 /** Class for the FlintAndSteel */
 export class FlintAndSteel extends ToolItem{
         /** The render height of the FlintAndSteel */
-        private static readonly RENDER_WIDTH: number = 1/17;
+        private static readonly RENDER_WIDTH: number = 1/34;
         /** The render width of the FlintAndSteel */
-        private static readonly RENDER_HEIGHT: number = 1/10;
+        private static readonly RENDER_HEIGHT: number = 1/20;
         /** The emission interval for the sparks */
         private _emitInterval: number = 10;
         /** The velocity of how fast the object is being shot */
