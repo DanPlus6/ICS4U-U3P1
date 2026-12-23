@@ -2,6 +2,7 @@ import { AssetLoader } from "../graphics/AssetLoader.js";
 import { Block } from "./Block.js";
 import type { Entity } from "./Entity.js";
 import { SmokeParticle } from "./SmokeParticle.js";
+import { CONFIG } from "../CONFIG.js";
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
@@ -42,6 +43,16 @@ export class Campfire extends Block {
                 this.flameImages = [...flameImages];
                 this.spawn = spawn;
         }
+
+	/** Gets whether the Campfire should be rendered. */
+	public override get visibility(): boolean { return this.isActive; }
+
+	/** Gets the image for the Campfire's current state (inactive, or the current flame frame). */
+	public override get image(): HTMLImageElement {
+		if (!this.lit) return this.inactiveImage;
+
+		return this.flameImages[this.frame] ?? this.inactiveImage;
+	}
 
         /** Ignites the Campfire. */
         public ignite(): void {
@@ -96,16 +107,6 @@ export class Campfire extends Block {
                 if ("canExtinguishCampfire" in o && o.canExtinguishCampfire == true) this.extinguish();
         }
 
-	/** Gets whether the Campfire should be rendered. */
-	public override get visibility(): boolean { return this.isActive; }
-
-	/** Gets the image for the Campfire's current state (inactive, or the current flame frame). */
-	public override get image(): HTMLImageElement {
-		if (!this.lit) return this.inactiveImage;
-
-		return this.flameImages[this.frame] ?? this.inactiveImage;
-	}
-
 	/** Advances the flame animation. */
 	private updateFlame(): void {
 		this.animTimer++;
@@ -131,4 +132,17 @@ export class Campfire extends Block {
 		const images = AssetLoader.inst().get("smoke") as [HTMLImageElement, ...HTMLImageElement[]];
                 this.spawn(new SmokeParticle(this.worldX, this.worldY - 0.012, 0, -0.005, 100, images));
 	}
+
+        /** Snaps the Campfire to the simulation grid when it is dropped. */
+        public override drop(): void {
+                super.drop();
+                const ox = this.worldX;
+                const oy = this.worldY;
+
+                this._x = Math.round(ox / CONFIG.SPATIAL_CELL_WIDTH) * CONFIG.SPATIAL_CELL_WIDTH;
+                this._y = Math.round(oy / CONFIG.SPATIAL_CELL_HEIGHT) * CONFIG.SPATIAL_CELL_HEIGHT;
+
+                this.syncRenderPosition();
+                this.grid.move(ox, oy, this);
+        }
 }
