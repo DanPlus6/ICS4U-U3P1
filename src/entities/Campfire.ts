@@ -119,7 +119,8 @@ export class Campfire extends Block {
 
         /** Advances to the next animation frame. */
         public advanceFrame(): void {
-                this.frame = (this.frame + 1) % this.flameImages.length;
+                const count = this.flameImages.length;
+                this.frame = (this.frame + 1 + Math.floor(Math.random() * (count - 1))) % count;
         }
 
         /** Resets the animation to its first frame. */

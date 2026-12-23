@@ -8,6 +8,9 @@ export class SmokeParticle extends RenderableEntity {
         private static readonly STATIONARY_ALPHA: number = 0.8;
 	private static readonly RENDER_WIDTH: number = 1 / 100;
 	private static readonly RENDER_HEIGHT: number = 1 / 100;
+        private static readonly FADE_TICKS: number = 20;
+        private static readonly GROWTH: number = 0.0002;
+        private static readonly SLOWDOWN: number = 0.98;
 
 	private images: SmokeImages;
         private stationary: boolean;
@@ -40,10 +43,13 @@ export class SmokeParticle extends RenderableEntity {
 
                 if(!this.stationary){
                         this.drift();
+                        this._vy *= SmokeParticle.SLOWDOWN;
+                        this.grow();
                         this.updateMotion();
                 }
 
                 this.decreaseLife();
+                this.fade();
                 if (this.isExpired()) this.deactivate();
         }
 
@@ -88,5 +94,18 @@ export class SmokeParticle extends RenderableEntity {
         /** Nudges sideways speed by a small random amount so Smoke wobbles as it rises. */
         private drift(): void {
                 this._vx += (Math.random() - 0.5) * 0.0005;
+        }
+
+        /** Makes Smoke spread out as it rises, keeping it centred. */
+        private grow(): void {
+                this._rw += SmokeParticle.GROWTH;
+                this._rh += SmokeParticle.GROWTH;
+                this._x -= SmokeParticle.GROWTH / 2;
+        }
+
+        /** Fades Smoke out over its final ticks. */
+        private fade(): void {
+                const base = this.stationary ? SmokeParticle.STATIONARY_ALPHA : SmokeParticle.MOVING_ALPHA;
+                this.alpha = base * Math.min(1, this.life / SmokeParticle.FADE_TICKS);
         }
 }
