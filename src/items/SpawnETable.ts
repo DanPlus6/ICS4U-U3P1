@@ -13,6 +13,11 @@ export class SpawnETable extends SpawnItem{
         private create: (e: Entity) => void;
         /** The sprites of the Enchanting Table */
         private ETableSprites: [HTMLImageElement, ...HTMLImageElement[]];
+        /** The enchantment particle life */
+        private particleLife: number;
+        /** The enchantment particle speed */
+        private particleSpeed: number;
+        
 
         /**
          * Creates the SpawnETable
@@ -28,15 +33,19 @@ export class SpawnETable extends SpawnItem{
          * @param src The src of the Enchanting Table image
          * @param zIdx The image layer
          * @param create The spawn function from EntityManager
+         * @param particleSpeed The speed of the enchantment particle
+         * @param particleLife The life of the enchantment particle
          */
-        constructor(x: number, y: number, width: number, height: number, rotAngle: number, r: number, g: number, b: number, a: number, src: string, zIdx: number, create:(e: Entity) => void){
+        constructor(x: number, y: number, width: number, height: number, rotAngle: number, r: number, g: number, b: number, a: number, src: string, zIdx: number, create:(e: Entity) => void, particleLife: number, particleSpeed: number){
                 super(x, y, width, height, rotAngle, r, g, b, a, src, zIdx);
                 this.create = create;
+                this.particleLife = particleLife;
+                this.particleSpeed = particleSpeed;
         }
         
         override spawn(): void {
                 this.ETableSprites = AssetLoader.inst().get(`etable`) as [HTMLImageElement, ...HTMLImageElement[]];
-                this.create(new ETable(this.x, this.y, this.ETableSprites[0], this.create));
+                this.create(new ETable(this.x, this.y, this.ETableSprites[0], this.create, this.particleLife, this.particleSpeed));
         }
 
 }
