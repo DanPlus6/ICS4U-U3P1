@@ -38,7 +38,10 @@ export class SmokeParticle extends RenderableEntity {
 		// Each entity checks its own neighbours (SpatialGrid) and handles the interaction itself.
 		this.interactWithNearby();
 
-                if(!this.stationary) this.updateMotion();
+                if(!this.stationary){
+                        this.drift();
+                        this.updateMotion();
+                }
 
                 this.decreaseLife();
                 if (this.isExpired()) this.deactivate();
@@ -80,5 +83,10 @@ export class SmokeParticle extends RenderableEntity {
                 this.stationary = true;
                 this.alpha = SmokeParticle.STATIONARY_ALPHA;
                 this.life = SmokeParticle.STATIONARY_LIFE;
+        }
+
+        /** Nudges sideways speed by a small random amount so Smoke wobbles as it rises. */
+        private drift(): void {
+                this._vx += (Math.random() - 0.5) * 0.0005;
         }
 }
