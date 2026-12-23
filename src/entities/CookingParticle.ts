@@ -1,3 +1,4 @@
+import { CONFIG } from "../CONFIG.js";
 import { RenderableEntity } from "./RenderableEntity.js";
 
 type CookingParticleImages = [HTMLImageElement, ...HTMLImageElement[]];
@@ -31,8 +32,8 @@ export class CookingParticle extends RenderableEntity {
                         this.cookingStage = cookingStage;
                 }
 
-                this._vx = (Math.random() - 0.5) * 0.002;
-                this._vy = -0.002;
+                this._vx = (Math.random() - 0.5) * CONFIG.STEAM.SPREAD;
+                this._vy = -CONFIG.STEAM.RISE_SPEED;
         }
 
         /** Updates the visual particle. */

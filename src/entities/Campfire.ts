@@ -132,8 +132,8 @@ export class Campfire extends Block {
 	private emitSmoke(): void {
 		const images = AssetLoader.inst().get("smoke") as [HTMLImageElement, ...HTMLImageElement[]];
                 const x = this.worldX + 0.015 + Math.random() * 0.01;
-                const vy = -0.004 - Math.random() * 0.002;
-                this.spawn(new SmokeParticle(x, this.worldY - 0.012, 0, vy, 100, images));
+                const vy = -CONFIG.SMOKE.RISE_SPEED - Math.random() * CONFIG.SMOKE.RISE_VARIATION;
+                this.spawn(new SmokeParticle(x, this.worldY - 0.012, 0, vy, CONFIG.SMOKE.LIFE, images));
 	}
 
         /** Snaps the Campfire to the simulation grid when it is dropped. */

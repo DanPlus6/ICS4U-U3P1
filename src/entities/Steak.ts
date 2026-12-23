@@ -1,3 +1,4 @@
+import { CONFIG } from "../CONFIG.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 import { CookingParticle } from "./CookingParticle.js";
 import type { Entity } from "./Entity.js";
@@ -94,6 +95,6 @@ export class Steak extends Food {
         private emitCookingParticle(): void {
                 const images = AssetLoader.inst().get("cooking") as [HTMLImageElement, ...HTMLImageElement[]];
                 const x = this.worldX + Math.random() * (this.rw - 0.01);
-                this.spawn(new CookingParticle(x, this.worldY, 20, images, this.getCookingStage(), 10));
+                this.spawn(new CookingParticle(x, this.worldY, CONFIG.STEAM.LIFE, images, this.getCookingStage(), CONFIG.STEAM.LAYER));
         }
 }
