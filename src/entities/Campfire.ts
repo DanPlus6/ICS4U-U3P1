@@ -29,7 +29,7 @@ export class Campfire extends Block {
          * @param flameImages flameImages the burning animation frames shown while the Campfire is lit.
          * @param spawn adds a new particle to the simulation.
          */
-        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[], smokeImages: [HTMLImageElement, ...HTMLImageElement[]], spawn: (e: Entity) => void){
+        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[], spawn: (e: Entity) => void){
 
                 super(worldX,worldY, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 

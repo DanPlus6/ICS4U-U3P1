@@ -3,7 +3,7 @@ import { CookingParticle } from "./CookingParticle.js";
 import type { Entity } from "./Entity.js";
 import { Food } from "./Food.js";
 
-type CookingImages = [
+export type CookingImages = [
         HTMLImageElement, HTMLImageElement, HTMLImageElement,
         HTMLImageElement, HTMLImageElement, HTMLImageElement,
         HTMLImageElement, HTMLImageElement, HTMLImageElement
