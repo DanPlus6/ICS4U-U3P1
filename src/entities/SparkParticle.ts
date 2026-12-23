@@ -19,8 +19,9 @@ export class SparkParticle extends RenderableEntity{
          * @param zIdx The render layer of the particle
          */
         constructor(x: number, y: number, v: number, life: number, sprites: [HTMLImageElement, ...HTMLImageElement[]], zIdx: number){
-            super(x, y, life, v, SparkParticle.RENDER_WIDTH, SparkParticle.RENDER_HEIGHT, zIdx);
-            this.images = sprites;
+                super(x, y, life, v, SparkParticle.RENDER_WIDTH, SparkParticle.RENDER_HEIGHT, zIdx);
+                this.images = sprites;
+                this._vx = v;
         }
 
         /** Get if the spark particle can ignite the campfire */
@@ -43,5 +44,4 @@ export class SparkParticle extends RenderableEntity{
         public override interact(o: object): void {
                 console.error(`This particle does not interact with other objects`);
         }
-
 }

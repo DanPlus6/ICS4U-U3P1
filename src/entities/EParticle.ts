@@ -8,6 +8,7 @@ export class EParticle extends RenderableEntity{
         constructor(x: number, y: number, life: number, speed: number, zIdx: number, sprites: [HTMLImageElement, ...HTMLImageElement[]]){
                 super(x, y, life, speed, EParticle.RENDER_WIDTH, EParticle.RENDER_HEIGHT, zIdx);
                 this.images = sprites;
+                this._vy = speed;
         }
         /** Get if the Enchant Particle can Enchant Tools */
         public get canEnchant(): boolean{
