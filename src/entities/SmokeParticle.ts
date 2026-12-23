@@ -45,6 +45,11 @@ export class SmokeParticle extends RenderableEntity {
                         this.drift();
                         this._vy *= SmokeParticle.SLOWDOWN;
                         this.grow();
+                        const nx = this.worldX + this._vx;
+                        if (this.worldY + this._vy < 0 || nx < 0 || nx > 1) {
+                                this.deactivate();
+                                return;
+                        }
                         this.updateMotion();
                 }
 
@@ -98,9 +103,11 @@ export class SmokeParticle extends RenderableEntity {
 
         /** Makes Smoke spread out as it rises, keeping it centred. */
         private grow(): void {
+                const ox = this.worldX;
                 this._rw += SmokeParticle.GROWTH;
                 this._rh += SmokeParticle.GROWTH;
                 this._x -= SmokeParticle.GROWTH / 2;
+                this.grid.move(ox, this.worldY, this);
         }
 
         /** Fades Smoke out over its final ticks. */
