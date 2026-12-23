@@ -36,6 +36,7 @@ export class FlintAndSteel extends ToolItem{
          * @param Velocity The speed of the particle
          * @param sparkLife How long the spark exists
          * @param sparkSprites The sprites for the Sprites
+         * @param spawn The spawn function from EntityManager
          */
         constructor(x: number, y: number, height: number, width: number, rotAngle: number,
         R: number = 255, G: number = 255, B: number = 255, A: number = 255, src: string, zIdx: number, velocity: number, sparkLife: number, spawn: (e: Entity) => void){
