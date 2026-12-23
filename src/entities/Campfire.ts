@@ -60,7 +60,7 @@ export class Campfire extends Block {
 
                 this.lit = true;
 
-                this.emitTimer = 0;
+                this.emitTimer = Campfire.EMIT_INTERVAL - 1;
                 this.animTimer = 0;
 
                 this.resetAnimation();

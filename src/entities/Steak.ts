@@ -49,8 +49,9 @@ export class Steak extends Food {
 
                 if (this.exposed){
                         this.emitTimer++;
+                        const delay = Steak.EMIT_INTERVAL - Math.floor(this.getCookingStage() / 3);
 
-                        if (this.emitTimer >= Steak.EMIT_INTERVAL){
+                        if (this.emitTimer >= delay){
                                 this.emitCookingParticle();
                                 this.emitTimer = 0;
                         }
