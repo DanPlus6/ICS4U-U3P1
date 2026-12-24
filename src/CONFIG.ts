@@ -1,17 +1,20 @@
 export const CONFIG = {
-        // ======== view-layer ========
+        // view-layer
         CANVAS_ID: 'game-canvas',
 
-        // ======== real-space layer ========
-        /** raw: 40px/1920px */
-        SPATIAL_CELL_WIDTH: 1/48, 
-        /** raw: 20px/932px */
-        SPATIAL_CELL_HEIGHT: 5/233, 
+        // render priority config
+        TOGGLEABLE_UI_Z_INDEX: 100,
+        NOTIFICATION_Z_INDEX: 150,
+        BACKGROUND_Z_INDEX: 2,
+        UI_Z_INDEX: 4,
+        BLOCK_Z_INDEX: 6,
+        FOOD_Z_INDEX: 8,
+        PARTICLE_Z_INDEX: 10,
+        ITEM_Z_INDEX: 12,
+        TOOL_Z_INDEX: 12,
 
-        // ======== managers ========
-        TPS: 20
 
+        // real-space layer
+        SPATIAL_CELL_WIDTH: 1/48, // raw: 40px/1920px
+        SPATIAL_CELL_HEIGHT: 5/233, // raw: 20px/932px
 } as const;
-
-
-
