@@ -1,3 +1,4 @@
+import { EntityManager } from "../core/EntityManager.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 import { Block } from "./Block.js";
 import type { Entity } from "./Entity.js";
@@ -17,8 +18,6 @@ export class ETable extends Block{
         private eParticlesImages: [HTMLImageElement, ...HTMLImageElement[]];
         /** The enchantment table image */
         private eTableImage: HTMLImageElement;
-        /** The spawn function from the EntityManager */
-        private spawn: (e: Entity) => void;
         /** The speed of the enchantment particle */
         private particleSpeed: number;
         /** The life of the enchantment particle */
@@ -28,14 +27,12 @@ export class ETable extends Block{
          * @param x The x coordinate
          * @param y The y coordinate
          * @param eTableImage The enchantment table image
-         * @param spawn The spawn function from EntityManager
          * @param particleLife The life of the enchantment particle
          * @param particleSpeed The speed of the enchantment particle
          */
-        constructor(x: number, y: number, eTableImage: HTMLImageElement, spawn: (e: Entity) => void, particleLife: number, particleSpeed: number,){
+        constructor(x: number, y: number, eTableImage: HTMLImageElement, particleLife: number, particleSpeed: number,){
                 super(x, y, Infinity, 0, ETable.RENDER_WIDTH, ETable.RENDER_HEIGHT, 0);
                 this.eTableImage = eTableImage;
-                this.spawn = spawn;
                 this.particleLife = particleLife;
                 this.particleSpeed = particleSpeed;
         }
@@ -56,7 +53,7 @@ export class ETable extends Block{
         public spawnEParticle(){
                 this.eParticlesImages = AssetLoader.inst().get(`eParticle`) as [HTMLImageElement, ...HTMLImageElement[]];
                 let x: number = Math.floor(Math.random() * (this.worldX + 10 - this.worldX + 1) + this.worldX);
-                this.spawn(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
+                EntityManager._instance.spawnEntity(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
         } 
 
 }

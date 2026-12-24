@@ -1,7 +1,8 @@
-import type { Entity } from "../entities/Entity";
-import { ETable } from "../entities/ETable";
-import { AssetLoader } from "../graphics/AssetLoader";
-import { SpawnItem } from "./SpawnItem";
+import { EntityManager } from "../core/EntityManager.js";
+import type { Entity } from "../entities/Entity.js";
+import { ETable } from "../entities/ETable.js";
+import { AssetLoader } from "../graphics/AssetLoader.js";
+import { SpawnItem } from "./SpawnItem.js";
 
 /** Class to spawn the Enchantment Table */
 export class SpawnETable extends SpawnItem{
@@ -9,8 +10,6 @@ export class SpawnETable extends SpawnItem{
         private static readonly RENDER_WIDTH = 1/20;
         /** The render height of the ETable in ratios of viewport */
         private static readonly RENDER_HEIGHT = 1/30;
-        /** The spawn function from EntityManager */
-        private create: (e: Entity) => void;
         /** The sprites of the Enchanting Table */
         private ETableSprites: [HTMLImageElement, ...HTMLImageElement[]];
         /** The enchantment particle life */
@@ -32,20 +31,18 @@ export class SpawnETable extends SpawnItem{
          * @param a The RGBA Transparency value
          * @param src The src of the Enchanting Table image
          * @param zIdx The image layer
-         * @param create The spawn function from EntityManager
          * @param particleSpeed The speed of the enchantment particle
          * @param particleLife The life of the enchantment particle
          */
-        constructor(x: number, y: number, width: number, height: number, rotAngle: number, r: number, g: number, b: number, a: number, src: string, zIdx: number, create:(e: Entity) => void, particleLife: number, particleSpeed: number){
+        constructor(x: number, y: number, width: number, height: number, rotAngle: number, r: number, g: number, b: number, a: number, src: string, zIdx: number, particleLife: number, particleSpeed: number){
                 super(x, y, width, height, rotAngle, r, g, b, a, src, zIdx);
-                this.create = create;
                 this.particleLife = particleLife;
                 this.particleSpeed = particleSpeed;
         }
         
         override spawn(): void {
                 this.ETableSprites = AssetLoader.inst().get(`etable`) as [HTMLImageElement, ...HTMLImageElement[]];
-                this.create(new ETable(this.x, this.y, this.ETableSprites[0], this.create, this.particleLife, this.particleSpeed));
+                EntityManager._instance.spawnEntity(new ETable(this.x, this.y, this.ETableSprites[0], this.particleLife, this.particleSpeed));
         }
 
 }
