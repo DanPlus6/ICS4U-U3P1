@@ -1,5 +1,4 @@
 import { EntityManager } from "../core/EntityManager.js";
-import type { Entity } from "../entities/Entity.js";
 import { ETable } from "../entities/ETable.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 import { SpawnItem } from "./SpawnItem.js";

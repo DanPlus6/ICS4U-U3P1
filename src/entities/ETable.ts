@@ -1,7 +1,6 @@
 import { EntityManager } from "../core/EntityManager.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 import { Block } from "./Block.js";
-import type { Entity } from "./Entity.js";
 import { EParticle } from "./EParticle.js";
 
 /** Class for the Enchantment Table */

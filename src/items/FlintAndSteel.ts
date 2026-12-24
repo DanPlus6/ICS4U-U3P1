@@ -1,4 +1,3 @@
-import type { Entity } from "../entities/Entity.js";
 import { SparkParticle } from "../entities/SparkParticle.js";
 import { ToolItem } from "./ToolItem.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
