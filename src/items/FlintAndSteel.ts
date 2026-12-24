@@ -19,6 +19,10 @@ export class FlintAndSteel extends ToolItem{
         private sparkLife: number;
         /** The spawn function from the EntityManager */
         private spawn: (e: Entity) => void;
+        /** The current cooldown for the FlintAndSteel */
+        private currentCD: number = 0;
+        /** If the FlintAndSteel is ready to emit a particle */
+        private emissionReady: boolean = false;
 
         /**
          * Creates the FlintAndSteel
@@ -53,11 +57,21 @@ export class FlintAndSteel extends ToolItem{
         /** Updates when the object position */
         override update(): void {
                 super.drag();
+                if (this.currentCD == this._emitInterval){
+                        this.emissionReady = true;
+                }
+                else {
+                        this.currentCD++;
+                }
         }
         /** Creates the sparks particle */
         emitSpark(): void{
-                this.sparkSprites = AssetLoader.inst().get("spark") as [HTMLImageElement, ...HTMLImageElement[]];
-                this.spawn(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.sparkSprites, this.rzIdx - 1));
+                if (this.emissionReady){
+                        this.sparkSprites = AssetLoader.inst().get("spark") as [HTMLImageElement, ...HTMLImageElement[]];
+                        this.spawn(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.sparkSprites, this.rzIdx - 1));
+                        this.emissionReady = false;
+                        this.currentCD = 0;
+                }
         }
         /** Enchant the FlintAndSteel */
         enchant(): void{
