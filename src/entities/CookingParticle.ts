@@ -1,3 +1,4 @@
+import { CONFIG } from "../CONFIG.js";
 import { RenderableEntity } from "./RenderableEntity.js";
 
 type CookingParticleImages = [HTMLImageElement, ...HTMLImageElement[]];
@@ -30,11 +31,16 @@ export class CookingParticle extends RenderableEntity {
                 else{
                         this.cookingStage = cookingStage;
                 }
+
+                this._vx = (Math.random() - 0.5) * CONFIG.STEAM.SPREAD;
+                this._vy = -CONFIG.STEAM.RISE_SPEED;
         }
 
         /** Updates the visual particle. */
         public override update(): void {
+                this.updateMotion();
                 this.decreaseLife();
+                this.alpha = Math.min(1, this.life / 10);
                 if (this.isExpired()) this.deactivate();
         }
 

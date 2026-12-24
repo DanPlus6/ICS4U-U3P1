@@ -6,7 +6,7 @@ export class EntityManager{
         /** The current entity count */
         private entCount: number = 0;
         /** All active entities */
-        private active: Entity[];
+        private active: Entity[] = [];
         /** Spawn an Entity in the Spatial Grid */
         public spawnEntity(e: Entity, grid: SpatialGrid): void{
                 this.active.push(e);
@@ -26,7 +26,7 @@ export class EntityManager{
         }
         /** Clear all Entities in the Spatial Grid */
         public clear(grid: SpatialGrid): void{
-                for (let i = this.active.length - 1; i >= 0; i++){
+                for (let i = this.active.length - 1; i >= 0; i--){
                         grid.remove(this.active[i]!);
                         this.active.pop();
                         this.entCount--;

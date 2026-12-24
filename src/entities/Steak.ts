@@ -1,9 +1,10 @@
+import { CONFIG } from "../CONFIG.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 import { CookingParticle } from "./CookingParticle.js";
 import type { Entity } from "./Entity.js";
 import { Food } from "./Food.js";
 
-type CookingImages = [
+export type CookingImages = [
         HTMLImageElement, HTMLImageElement, HTMLImageElement,
         HTMLImageElement, HTMLImageElement, HTMLImageElement,
         HTMLImageElement, HTMLImageElement, HTMLImageElement
@@ -49,8 +50,9 @@ export class Steak extends Food {
 
                 if (this.exposed){
                         this.emitTimer++;
+                        const delay = Steak.EMIT_INTERVAL - Math.floor(this.getCookingStage() / 3);
 
-                        if (this.emitTimer >= Steak.EMIT_INTERVAL){
+                        if (this.emitTimer >= delay){
                                 this.emitCookingParticle();
                                 this.emitTimer = 0;
                         }
@@ -92,6 +94,7 @@ export class Steak extends Food {
         /** Requests a CookingParticle from ParticleManager. */
         private emitCookingParticle(): void {
                 const images = AssetLoader.inst().get("cooking") as [HTMLImageElement, ...HTMLImageElement[]];
-                this.spawn(new CookingParticle(this.worldX, this.worldY, 20, images, this.getCookingStage(), 10));
+                const x = this.worldX + Math.random() * (this.rw - 0.01);
+                this.spawn(new CookingParticle(x, this.worldY, CONFIG.STEAM.LIFE, images, this.getCookingStage(), CONFIG.STEAM.LAYER));
         }
 }
