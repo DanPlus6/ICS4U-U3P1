@@ -1,23 +1,28 @@
-import { SparkParticle } from "../entities/SparkParticle";
-import type { Sprite } from "../graphics/Sprite";
-import { ToolItem } from "./ToolItem";
+import type { Entity } from "../entities/Entity.js";
+import { SparkParticle } from "../entities/SparkParticle.js";
+import { ToolItem } from "./ToolItem.js";
+import { AssetLoader } from "../graphics/AssetLoader.js";
 
 /** Class for the FlintAndSteel */
 export class FlintAndSteel extends ToolItem{
         /** The render height of the FlintAndSteel */
-        private static readonly RENDER_WIDTH: number = 1/17;
+        private static readonly RENDER_WIDTH: number = 1/34;
         /** The render width of the FlintAndSteel */
-        private static readonly RENDER_HEIGHT: number = 1/17;
+        private static readonly RENDER_HEIGHT: number = 1/20;
         /** The emission interval for the sparks */
         private _emitInterval: number = 10;
         /** The velocity of how fast the object is being shot */
         private velocity: number;
-        /** The rotation angle of the flintAndSteel */
-        private rotAngle: number;
         /** Sprites for the sparks */
-        private sparkSprites: [Sprite, ...Sprite[]];
+        private sparkSprites: [HTMLImageElement, ...HTMLImageElement[]];
         /** How long the sparks exist for */
         private sparkLife: number;
+        /** The spawn function from the EntityManager */
+        private spawn: (e: Entity) => void;
+        /** The current cooldown for the FlintAndSteel */
+        private currentCD: number = 0;
+        /** If the FlintAndSteel is ready to emit a particle */
+        private emissionReady: boolean = false;
 
         /**
          * Creates the FlintAndSteel
@@ -35,15 +40,15 @@ export class FlintAndSteel extends ToolItem{
          * @param Velocity The speed of the particle
          * @param sparkLife How long the spark exists
          * @param sparkSprites The sprites for the Sprites
+         * @param spawn The spawn function from EntityManager
          */
         constructor(x: number, y: number, height: number, width: number, rotAngle: number,
-        R: number = 255, G: number = 255, B: number = 255, A: number = 255, src: string, zIdx: number, velocity: number, sparkSprites: [Sprite, ...Sprite[]], sparkLife: number){
+        R: number = 255, G: number = 255, B: number = 255, A: number = 255, src: string, zIdx: number, velocity: number, sparkLife: number, spawn: (e: Entity) => void){
                 super(x, y, width, height, rotAngle, R, G, B, A, src, zIdx);
                 this.enchanted = false;
                 this.velocity = velocity;
-                this.rotAngle = rotAngle;
                 this.sparkLife = sparkLife;
-                this.sparkSprites = sparkSprites;
+                this.spawn = spawn;
         }
         /** Gets the emission Interval */
         public get emitInterval(): number{
@@ -52,10 +57,21 @@ export class FlintAndSteel extends ToolItem{
         /** Updates when the object position */
         override update(): void {
                 super.drag();
+                if (this.currentCD == this._emitInterval){
+                        this.emissionReady = true;
+                }
+                else {
+                        this.currentCD++;
+                }
         }
         /** Creates the sparks particle */
         emitSpark(): void{
-                /** TODO create the Spark Particles */
+                if (this.emissionReady){
+                        this.sparkSprites = AssetLoader.inst().get("spark") as [HTMLImageElement, ...HTMLImageElement[]];
+                        this.spawn(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.sparkSprites, this.rzIdx - 1));
+                        this.emissionReady = false;
+                        this.currentCD = 0;
+                }
         }
         /** Enchant the FlintAndSteel */
         enchant(): void{
