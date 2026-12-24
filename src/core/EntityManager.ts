@@ -3,20 +3,29 @@ import { SpatialGrid } from "./SpatialGrid.js";
 
 // class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
 export class EntityManager{
+        static _instance: EntityManager;
+
         /** The current entity count */
         private entCount: number = 0;
         /** All active entities */
         private _active: Entity[] = [];
         /** The Spatial Grid, where all active objects are held */
-        private grid: SpatialGrid;
+        private grid: SpatialGrid = SpatialGrid._inst
 
         /**
          * Creates the EntityManager
-         * @param grid The Spatial Grid, where all active objects are held
          */
-        constructor(grid: SpatialGrid){
-                this.grid = grid;
+        private constructor(){
+                console.log(`Instance created for EntityManager`);
         }
+
+        public get instance(): EntityManager{
+                if (!EntityManager._instance){
+                        EntityManager._instance = new EntityManager();
+                }
+                return EntityManager._instance;
+        }
+
         /** Gets all active Entities */
         public get active(): Entity[]{
                 return this._active;
