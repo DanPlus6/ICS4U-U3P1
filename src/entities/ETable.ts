@@ -55,7 +55,8 @@ export class ETable extends Block{
         /** Create the EnchantmentTable Particle */
         public spawnEParticle(){
                 this.eParticlesImages = AssetLoader.inst().get(`eParticle`) as [HTMLImageElement, ...HTMLImageElement[]];
-                this.spawn(new EParticle(this.worldX, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
+                let x: number = Math.floor(Math.random() * (this.worldX + 10 - this.worldX + 1) + this.worldX);
+                this.spawn(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
         } 
 
 }
