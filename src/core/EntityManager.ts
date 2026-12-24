@@ -7,17 +7,15 @@ export class EntityManager{
         private entCount: number = 0;
         /** All active entities */
         private _active: Entity[] = [];
-
-        get active(): Entity[]{
+        
+        public get active(): Entity[]{
                 return this._active;
         }
         /**
          * Spawns an entity in the Spatial Grid
          * @param e The entity that is being spawned
          * @param grid The Spatial Grid for the Entity to be spawned in
-         */
-        private active: Entity[] = [];
-        /** Spawn an Entity in the Spatial Grid */
+        */
         public spawnEntity(e: Entity, grid: SpatialGrid): void{
                 this._active.push(e);
                 grid.insert(e);
