@@ -77,7 +77,7 @@ export abstract class RenderableEntity extends Entity implements Renderable {
 	public get rcA(): number { return this.alpha; }
 
         /** Gets whether the Entity should be rendered. */
-        public get visibility(): boolean { return true; }
+        public get visibility(): boolean { return this.isActive; }
 
         /** Gets the particle's visual opacity. */
         public get opacity(): number { return this.alpha; }
@@ -93,15 +93,23 @@ export abstract class RenderableEntity extends Entity implements Renderable {
 
         /** Moves the Entity by its velocity and synchronizes its render position. */
         protected updateMotion(): void {
+                const ox = this.worldX;
+                const oy = this.worldY;
+
                 this._x += this._vx;
                 this._y += this._vy;
                 this.syncRenderPosition();
+                this.grid.move(ox, oy, this);
         }
         
         /** Updates real-space and render-space positions while dragging. */
         public override drag(x: number, y: number): void {
+                const ox = this.worldX;
+                const oy = this.worldY;
+                
                 super.drag(x, y);
                 this.syncRenderPosition();
+                this.grid.move(ox, oy, this);
         }
 
         /** Returns the remaining particle lifetime. */
