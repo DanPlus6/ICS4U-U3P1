@@ -10,7 +10,7 @@ export class EntityManager{
         /** All active entities */
         private _active: Entity[] = [];
         /** The Spatial Grid, where all active objects are held */
-        private grid: SpatialGrid = SpatialGrid.inst
+        private grid: SpatialGrid = SpatialGrid.inst;
 
         /**
          * Creates the EntityManager
