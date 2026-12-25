@@ -1,7 +1,6 @@
 import { CONFIG } from "../CONFIG.js";
-import { AssetLoader } from "../graphics/AssetLoader.js";
 import { CookingParticle } from "./CookingParticle.js";
-import type { Entity } from "./Entity.js";
+import { addEntity } from "./addEntity.js";
 import { Food } from "./Food.js";
 
 export type CookingImages = [
@@ -9,6 +8,14 @@ export type CookingImages = [
         HTMLImageElement, HTMLImageElement, HTMLImageElement,
         HTMLImageElement, HTMLImageElement, HTMLImageElement
 ];
+
+export type SteakArgs = {
+	x: number;
+	y: number;
+	speed: number;
+	images: CookingImages;
+	zIdx: number;
+};
 
 /** Represents a Food Entity that can be cooked by Smoke. */
 export class Steak extends Food {
@@ -21,25 +28,17 @@ export class Steak extends Food {
         private images: CookingImages;
         private emitTimer: number;
         private exposed: boolean;
-        private spawn: (e: Entity) => void;
 
         /**
-         * Creates a Steak at the specified world coordinates.
-         * @param worldX the initial horizontal world position.
-         * @param worldY the initial vertical world position.
-         * @param speed the movement speed.
-         * @param images the nine cooking-stage sprites.
-         * @param zIdx the render layer.
-         * @param spawn adds a new particle to the simulation.
+         * Creates a raw Steak.
          */
-        constructor(worldX: number, worldY: number, speed: number, images: CookingImages, zIdx: number, spawn: (e: Entity) => void) {
-                super(worldX, worldY, Infinity, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
+        constructor({x, y, speed, images, zIdx }: SteakArgs) {
+                super(x, y, Infinity, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
 
                 this.cookHp = 0;
                 this.images = [...images] as CookingImages;
                 this.emitTimer = 0;
                 this.exposed = false;
-                this.spawn = spawn;
         }
 
         /** Checks nearby objects, then updates cooking progression and visual particle emission. */
@@ -93,8 +92,7 @@ export class Steak extends Food {
 
         /** Requests a CookingParticle from ParticleManager. */
         private emitCookingParticle(): void {
-                const images = AssetLoader.inst().get("cooking") as [HTMLImageElement, ...HTMLImageElement[]];
                 const x = this.worldX + Math.random() * (this.rw - 0.01);
-                this.spawn(new CookingParticle(x, this.worldY, CONFIG.STEAM.LIFE, images, this.getCookingStage(), CONFIG.STEAM.LAYER));
+                addEntity(new CookingParticle({x, y: this.worldY, life: CONFIG.STEAM.LIFE, cookingStage: this.getCookingStage(), zIdx: CONFIG.STEAM.LAYER}));
         }
 }
