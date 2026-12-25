@@ -64,7 +64,7 @@ export class FlintAndSteel extends ToolItem{
         emitSpark(): void{
                 if (this.emissionReady){
                         this.sparkSprites = AssetLoader.inst().get("spark") as [HTMLImageElement, ...HTMLImageElement[]];
-                        EntityManager._instance.spawnEntity(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.sparkSprites, this.rzIdx - 1));
+                        EntityManager.instance.spawnEntity(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.sparkSprites, this.rzIdx - 1));
                         this.emissionReady = false;
                         this.currentCD = 0;
                 }

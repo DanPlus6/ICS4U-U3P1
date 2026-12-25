@@ -52,7 +52,7 @@ export class ETable extends Block{
         public spawnEParticle(){
                 this.eParticlesImages = AssetLoader.inst().get(`eParticle`) as [HTMLImageElement, ...HTMLImageElement[]];
                 let x: number = Math.floor(Math.random() * (this.worldX + 10 - this.worldX + 1) + this.worldX);
-                EntityManager._instance.spawnEntity(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
+                EntityManager.instance.spawnEntity(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
         } 
 
 }

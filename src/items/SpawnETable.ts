@@ -41,7 +41,7 @@ export class SpawnETable extends SpawnItem{
         
         override spawn(): void {
                 this.ETableSprites = AssetLoader.inst().get(`etable`) as [HTMLImageElement, ...HTMLImageElement[]];
-                EntityManager._instance.spawnEntity(new ETable(this.x, this.y, this.ETableSprites[0], this.particleLife, this.particleSpeed));
+                EntityManager.instance.spawnEntity(new ETable(this.x, this.y, this.ETableSprites[0], this.particleLife, this.particleSpeed));
         }
 
 }

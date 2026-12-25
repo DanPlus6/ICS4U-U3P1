@@ -10,7 +10,7 @@ export class EntityManager{
         /** All active entities */
         private _active: Entity[] = [];
         /** The Spatial Grid, where all active objects are held */
-        private grid: SpatialGrid = SpatialGrid._inst
+        private grid: SpatialGrid = SpatialGrid.inst
 
         /**
          * Creates the EntityManager
@@ -19,7 +19,7 @@ export class EntityManager{
                 console.log(`Instance created for EntityManager`);
         }
 
-        public get instance(): EntityManager{
+        public static get instance(): EntityManager{
                 if (!EntityManager._instance){
                         EntityManager._instance = new EntityManager();
                 }
