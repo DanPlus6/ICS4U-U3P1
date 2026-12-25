@@ -3,7 +3,7 @@ import { SpatialGrid } from "./SpatialGrid.js";
 
 // class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
 export class EntityManager{
-        static _instance: EntityManager;
+        private static _instance: EntityManager;
 
         /** The current entity count */
         private entCount: number = 0;
