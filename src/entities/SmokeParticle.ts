@@ -22,16 +22,7 @@ export class SmokeParticle extends RenderableEntity {
         private static readonly NO_IMAGE: HTMLImageElement = new Image();
         private stationary: boolean;
 
-        /**
-         * Create a SmokeParticle.
-         * @param x initial horizontal world position.
-         * @param y initial vertical world position.
-         * @param vx initial horizontal velocity.
-         * @param vy initial vertical velocity.
-         * @param life remaining lifetime in simulation ticks.
-         * @param sprites available Smoke sprites.
-         * @param zIdx rendering priority.
-         */
+        /** Creates a moving SmokeParticle. */
         constructor({x, y, vx, vy, life, zIdx = 0}: SmokeArgs){
                 super(x,y, life, 0, SmokeParticle.RENDER_WIDTH, SmokeParticle.RENDER_HEIGHT, zIdx);
 
