@@ -7,9 +7,7 @@ export const CONFIG = {
 		SPRITES: {
 			steak: 9,
 			campfire: 1,
-			campfire_flame: 4,
-			smoke: 1,
-			cooking: 9,
+			campfire_flame: 4
 		},
 
         // ======== objects ========
@@ -18,7 +16,7 @@ export const CONFIG = {
 
 		// particles
 		SMOKE: { LIFE: 100, RISE_SPEED: 0.004, RISE_VARIATION: 0.002 },
-	STEAM: { LIFE: 20, LAYER: 10, RISE_SPEED: 0.002, SPREAD: 0.002 },
+		STEAM: { LIFE: 20, LAYER: 10, RISE_SPEED: 0.002, SPREAD: 0.002 },
 
         // control
         TPS: 20
