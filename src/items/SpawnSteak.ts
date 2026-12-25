@@ -1,19 +1,17 @@
 import { SpawnItem } from "./SpawnItem.js";
+import type { SpawnArgs } from "./SpawnArgs.js";
 import { Steak, type CookingImages } from "../entities/Steak.js";
-import type { Entity } from "../entities/Entity.js";
+import { addEntity } from "../entities/addEntity.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 
 export class SpawnSteak extends SpawnItem{
-        private addEntity: (e: Entity) => void;
-
-        constructor(
-                x: number, y: number, width: number, height: number, rotAngle: number, r: number, g: number, b: number, a: number, src: string, zIdx: number, addEntity: (e: Entity) => void) {
+        constructor({ x, y, width, height, rotAngle, r, g, b, a, src, zIdx }: SpawnArgs) {
                 super(x, y, width, height, rotAngle, r, g, b, a, src, zIdx);
-                this.addEntity = addEntity;
         }
 
-        public spawn(x: number, y: number): void {
+        /** Places a Steak where the item was dropped. */
+        public spawn(): void {
                 const images = AssetLoader.inst().get("steak") as CookingImages;
-                this.addEntity(new Steak(x, y, 0, images, 5, this.addEntity));
+                addEntity(new Steak({x: this.rx, y: this.ry, speed: 0, images, zIdx: 5}));
         }
 }
