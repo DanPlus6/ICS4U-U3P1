@@ -4,5 +4,5 @@ import { SpatialGrid } from "../core/SpatialGrid.js";
 
 /** Registers a new Entity with the game. */
 export function addEntity(e: Entity): void {
-	EntityManager.inst.spawnEntity(e, SpatialGrid.inst);
+	EntityManager.instance.spawnEntity(e);
 }
