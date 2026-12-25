@@ -1,21 +1,20 @@
 import { SpawnItem } from "./SpawnItem.js";
 import { Campfire } from "../entities/Campfire.js";
-import type { Entity } from "../entities/Entity.js";
+import { addEntity } from "../entities/addEntity.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
+import type { SpawnArgs } from "./SpawnArgs.js";
 
 export class SpawnCampfire extends SpawnItem {
-	private addEntity: (e: Entity) => void;
-
-	constructor(x: number, y: number, width: number, height: number, rotAngle: number, r: number, g: number, b: number, a: number, src: string, zIdx: number, addEntity: (e: Entity) => void) {
+	constructor({ x, y, width, height, rotAngle, r, g, b, a, src, zIdx }: SpawnArgs) {
 		super(x, y, width, height, rotAngle, r, g, b, a, src, zIdx);
-		this.addEntity = addEntity;
 	}
 
-	public spawn(x: number, y: number): void {
+	/** Places a Campfire where the item was dropped. */
+	public spawn(): void {
 		const loader = AssetLoader.inst();
 		const inactiveImage = loader.get("campfire")[0]!;
 		const flameImages = loader.get("campfire_flame");
 
-		this.addEntity(new Campfire(x, y, 0, inactiveImage, flameImages, this.addEntity));
+		addEntity(new Campfire({x: this.rx, y: this.ry, speed: 0, inactiveImage, flameImages}));
 	}
 }

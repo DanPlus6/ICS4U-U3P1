@@ -1,6 +1,14 @@
 import { RenderableEntity } from "./RenderableEntity.js";
+import { RenderManager } from "../core/RenderManager.js";
 
-type SmokeImages = [HTMLImageElement, ...HTMLImageElement[]];
+export type SmokeArgs = {
+	x: number;
+	y: number;
+	vx: number;
+	vy: number;
+	life: number;
+	zIdx?: number;
+};
 
 export class SmokeParticle extends RenderableEntity {
         private static readonly STATIONARY_LIFE: number = 60;
@@ -11,27 +19,16 @@ export class SmokeParticle extends RenderableEntity {
         private static readonly FADE_TICKS: number = 20;
         private static readonly GROWTH: number = 0.0002;
         private static readonly SLOWDOWN: number = 0.98;
-
-	private images: SmokeImages;
+        private static readonly NO_IMAGE: HTMLImageElement = new Image();
         private stationary: boolean;
 
-        /**
-         * Create a SmokeParticle.
-         * @param x initial horizontal world position.
-         * @param y initial vertical world position.
-         * @param vx initial horizontal velocity.
-         * @param vy initial vertical velocity.
-         * @param life remaining lifetime in simulation ticks.
-         * @param sprites available Smoke sprites.
-         * @param zIdx rendering priority.
-         */
-        constructor(x: number, y: number, vx: number, vy: number, life: number, images: SmokeImages, zIdx: number = 0){
+        /** Creates a moving SmokeParticle. */
+        constructor({x, y, vx, vy, life, zIdx = 0}: SmokeArgs){
                 super(x,y, life, 0, SmokeParticle.RENDER_WIDTH, SmokeParticle.RENDER_HEIGHT, zIdx);
 
                 this._vx = vx;
                 this._vy = vy;
 
-                this.images = images;
                 this.stationary = false;
                 this.alpha = SmokeParticle.MOVING_ALPHA;
         }
@@ -73,8 +70,24 @@ export class SmokeParticle extends RenderableEntity {
         /** Indicates whether this particle has stopped moving. */
         public get isStationary(): boolean { return this.stationary; }
 
-	/** Gets the image used to render this particle. */
-	public override get image(): HTMLImageElement { return this.images[0]; }
+	/** Required by RenderableEntity; particles have no image, so one blank is shared. */
+	public override get image(): HTMLImageElement { return SmokeParticle.NO_IMAGE; }
+	public override get rcR(): number { return 150; }
+	public override get rcG(): number { return 150; }
+	public override get rcB(): number { return 150; }
+
+	/** Draws the particle as a plain rectangle (no image). */
+	public override render(ctx: CanvasRenderingContext2D): void {
+		if (!this.visibility || !this.isActive) return;
+
+		const { cvw, cvh } = RenderManager.inst();
+
+		ctx.save();
+		ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+		ctx.fillStyle = `rgb(${this.rcR}, ${this.rcG}, ${this.rcB})`;
+		ctx.fillRect(this.rx * cvw, this.ry * cvh, this.rw * cvw, this.rh * cvh);
+		ctx.restore();
+	}
 
         /**
          * Stops Smoke at the specified world position.

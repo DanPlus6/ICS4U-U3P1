@@ -1,30 +1,28 @@
 import { CONFIG } from "../CONFIG.js";
 import { RenderableEntity } from "./RenderableEntity.js";
+import { RenderManager } from "../core/RenderManager.js";
 
-type CookingParticleImages = [HTMLImageElement, ...HTMLImageElement[]];
+export type CookingArgs = {
+	x: number;
+	y: number;
+	life: number;
+	cookingStage: number;
+	zIdx?: number;
+};
 
 /** Represents a visual-only particle emitted by cooking Food. */
 export class CookingParticle extends RenderableEntity {
         private static readonly RENDER_WIDTH: number = 1 / 100;
         private static readonly RENDER_HEIGHT: number = 1 / 100;
+        private static readonly NO_IMAGE: HTMLImageElement = new Image();
 
-        private images: CookingParticleImages;
         private cookingStage: number;
 
-        /**
-         * Creates a CookingParticle.
-         * @param x initial view-layer x coordinate.
-         * @param y initial view-layer y coordinate.
-         * @param life remaining lifetime in simulation ticks.
-         * @param sprites available cooking particle sprites.
-         * @param cookingStage Steak's cooking stage when emitted.
-         */
-        constructor(x: number, y: number, life: number, images: CookingParticleImages, cookingStage: number, zIdx: number = 0){
+        /** Creates a CookingParticle tinted by the Steak's cooking stage (0-8). */
+        constructor({x, y, life, cookingStage, zIdx = 0}: CookingArgs){
                 super(x, y, life, 0, CookingParticle.RENDER_WIDTH, CookingParticle.RENDER_HEIGHT, zIdx);
 
-                this.images = images;
-
-                if (cookingStage < 0 || cookingStage >= this.images.length){
+                if (cookingStage < 0 || cookingStage > 8){
                         console.error("Invalid CookingParticle stage.");
                         this.cookingStage = 0;
                 }
@@ -35,6 +33,14 @@ export class CookingParticle extends RenderableEntity {
                 this._vx = (Math.random() - 0.5) * CONFIG.STEAM.SPREAD;
                 this._vy = -CONFIG.STEAM.RISE_SPEED;
         }
+
+	/** Required by RenderableEntity; particles have no image, so one blank is shared. */
+	public override get image(): HTMLImageElement { return CookingParticle.NO_IMAGE; }
+
+	// colour fades from pink (raw, stage 0) to brown (stage 8)
+	public override get rcR(): number { return Math.round(255 - 115 * this.cookingStage / 8); }
+	public override get rcG(): number { return Math.round(170 - 80 * this.cookingStage / 8); }
+	public override get rcB(): number { return Math.round(180 - 120 * this.cookingStage / 8); }
 
         /** Updates the visual particle. */
         public override update(): void {
@@ -47,8 +53,16 @@ export class CookingParticle extends RenderableEntity {
 	/** Visual-only: does not interact with other simulation objects. */
 	public override interact(o: object): void {}
 
-	/** Gets the image for the cooking stage this particle was emitted at. */
-	public override get image(): HTMLImageElement {
-		return this.images[this.cookingStage] ?? this.images[0];
+	/** Draws the particle as a plain rectangle (no image). */
+	public override render(ctx: CanvasRenderingContext2D): void {
+		if (!this.visibility || !this.isActive) return;
+
+		const { cvw, cvh } = RenderManager.inst();
+
+		ctx.save();
+		ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+		ctx.fillStyle = `rgb(${this.rcR}, ${this.rcG}, ${this.rcB})`;
+		ctx.fillRect(this.rx * cvw, this.ry * cvh, this.rw * cvw, this.rh * cvh);
+		ctx.restore();
 	}
 }

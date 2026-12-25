@@ -1,8 +1,15 @@
-import { AssetLoader } from "../graphics/AssetLoader.js";
 import { Block } from "./Block.js";
-import type { Entity } from "./Entity.js";
+import { addEntity } from "./addEntity.js";
 import { SmokeParticle } from "./SmokeParticle.js";
 import { CONFIG } from "../CONFIG.js";
+
+export type CampfireArgs = {
+	x: number;
+	y: number;
+	speed: number;
+	inactiveImage: HTMLImageElement;
+	flameImages: HTMLImageElement[];
+};
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
@@ -18,21 +25,12 @@ export class Campfire extends Block {
         private lit: boolean;
         private inactiveImage: HTMLImageElement;
         private flameImages: HTMLImageElement[];
-        private spawn: (e: Entity) => void;
 
 
-        /**
-         * Creates an unlit Campfire at the specified world coordinates.
-         * @param worldX the initial horiontal world position.
-         * @param worldY the intiial vertical world position.
-         * @param speed the movement speed.
-         * @param inactiveImage inactiveImage the image shown while the Campfire is unlit.
-         * @param flameImages flameImages the burning animation frames shown while the Campfire is lit.
-         * @param spawn adds a new particle to the simulation.
-         */
-        constructor(worldX: number, worldY: number, speed: number, inactiveImage: HTMLImageElement, flameImages: HTMLImageElement[], spawn: (e: Entity) => void){
+        /** Creates an unlit Campfire. */
+        constructor({x, y, speed, inactiveImage, flameImages }: CampfireArgs){
 
-                super(worldX,worldY, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
+                super(x,y, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
@@ -41,7 +39,6 @@ export class Campfire extends Block {
 
                 this.inactiveImage = inactiveImage;
                 this.flameImages = [...flameImages];
-                this.spawn = spawn;
         }
 
 	/** Gets whether the Campfire should be rendered. */
@@ -130,10 +127,9 @@ export class Campfire extends Block {
 
 	/** Creates a SmokeParticle at the Campfire's position. */
 	private emitSmoke(): void {
-		const images = AssetLoader.inst().get("smoke") as [HTMLImageElement, ...HTMLImageElement[]];
                 const x = this.worldX + 0.015 + Math.random() * 0.01;
                 const vy = -CONFIG.SMOKE.RISE_SPEED - Math.random() * CONFIG.SMOKE.RISE_VARIATION;
-                this.spawn(new SmokeParticle(x, this.worldY - 0.012, 0, vy, CONFIG.SMOKE.LIFE, images));
+                addEntity(new SmokeParticle({x, y: this.worldY - 0.012, vx: 0, vy, life: CONFIG.SMOKE.LIFE}));
 	}
 
         /** Snaps the Campfire to the simulation grid when it is dropped. */
