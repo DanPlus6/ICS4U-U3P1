@@ -1,90 +1,119 @@
+// ==================================
+// manager for all rendering updates
+// ==================================
+
+
 import { CONFIG } from "../CONFIG.ts";
 import { type Renderable } from "../graphics/Renderable.ts";
 
-/**
- * A singleton "manager" class for managing all rendering
+
+/** HTML5 canvas element */
+export let cv: HTMLCanvasElement;
+/** HTML5 canvas 2d rendering context */
+export let ctx: CanvasRenderingContext2D;
+/** game canvas height */
+export let cvh: number;
+/** game canvas width */
+export let cvw: number;
+
+/** rendering queue containing references to active renderable game elements */
+let queue: Renderable[];
+/** whether queue was updated; this is to avoid re-sorting queue each frame */
+let queueUpdated = false;
+
+/** timestamp of last frame update for calculating time between each frame */
+let lastT: DOMHighResTimeStamp = 0;
+/** time between each frame based on client FPS */
+let deltaT: DOMHighResTimeStamp = 0;
+/** callstack id of current animation frame function */
+let loopId: number;
+
+/** whether manager was initialized */
+let inst = false;
+
+/** intiialize the RenderManager */
+export function init() {
+        if (inst) return;
+
+        cv = document.getElementById(CONFIG.CANVAS_ID) as HTMLCanvasElement;
+        ctx = cv.getContext('2d') as CanvasRenderingContext2D;
+
+        cvh = cv.clientHeight;
+        cvw = cv.clientWidth;
+
+        queue = new Array<Renderable>();
+
+        inst = true;
+}
+
+/** 
+ * add a renderable element to the view-layer
+ * @param e renderable element to register
  */
-export class RenderManager {
-        /** store singleton instance */
-        private static _inst: RenderManager;
+export function register(el: Renderable): void {
+        queue.push(el);
+        queueUpdated = true;
+}
 
-        /** HTML5 canvas element */
-        public cv: HTMLCanvasElement;
-        /** HTML5 canvas 2d rendering context */
-        public ctx: CanvasRenderingContext2D;
-        /** game canvas height */
-        public cvh: number;
-        /** game canvas width */
-        public cvw: number;
-
-        /**
-         * sorted rendering queue referencing active renderable game elements
-         * for implementing layering
-         */
-        private queue: Renderable[] = [];
-        /** whether queue was updated; this is to avoid re-sorting queue each frame */
-        private updated = false;
-
-        private constructor() {
-                this.cv = document.getElementById(CONFIG.CANVAS_ID) as HTMLCanvasElement;
-                this.ctx = this.cv.getContext('2d') as CanvasRenderingContext2D;
-
-                this.cvh = this.cv.clientHeight;
-                this.cvw = this.cv.clientWidth;
-        }
-
-        /**id
-         * (lazy-load) get instance of RenderManager singleton
-         */
-        public static inst(): RenderManager {
-                if (!RenderManager._inst) {
-                        RenderManager._inst = new RenderManager();
-                }
-                return RenderManager._inst;
-        }
-        
-
-        /** timestamp of last frame update for calculating time between each frame */
-        private lastUpdateTime: DOMHighResTimeStamp = 0;
-        /** time between each frame based on client FPS */
-        private dT: DOMHighResTimeStamp = 0;
-
-        /** update time data based on client FPS */
-        private updateTime(curTime: DOMHighResTimeStamp): void {
-                this.dT = (curTime - this.lastUpdateTime);
-                this.lastUpdateTime = curTime;
-        }
-
-        /** render current frame */
-        private renderFrame(): void {
-                if (!this.ctx) {
-                        console.error("[RenderManager.renderFrame()]: `ctx` 2d canvas renderind context unavailable");
-                        return;
-                }
-                if (this.updated) this.queue.sort((a, b) => a.rzIdx - b.rzIdx);
-                for (const e of this.queue) e.render(this.ctx);
-                this.updated = false;
-        }
-
-        /** clears the entire game canvas */
-        private clearCv(): void {
-                if (!this.ctx) {
-                        console.error("[RenderManager.clear()]: `ctx` 2d canvas renderind context unavailable");
-                        return;
-                }
-                this.ctx.clearRect(0, 0, this.cvw, this.cvh);
-        }
-
-        /** adds a renderable element to the view-layer (render-queue) */
-        public add(e: Renderable): void {
-                this.queue.push(e);
-                this.updated = true;
-        }
-
-        /** removes a renderable element to the view-layer (render-queue) */
-        public remove(e: Renderable): void {
-                for (let i = 0; i < this.queue.length; ++i) {
-                        if (this.queue[i]!.id == e.id) this.queue.splice(i,1);
+/** 
+ * removes a renderable element from the view-layer
+ * @param el renderable element to remove
+ * @returns whether element was found (and removed)
+ */
+export function remove(el: Renderable): boolean {
+        for (let i = 0; i < queue.length; ++i) {
+                if (queue[i]!.id == el.id) {
+                        queue.splice(i, 1);
+                        return true;
                 }
         }
+
+        return false;
+}
+
+/** 
+ * update time data based on client FPS
+ * @param t current time
+ */
+function updateTime(t: DOMHighResTimeStamp): void {
+        deltaT = (t - lastT);
+        lastT = t;
+}
+
+/** clears the entire game canvas */
+function clearCv(): void {
+        if (!inst) {
+                console.error("RenderManager.clear: called before RenderManager initialization");
+                return;
+        }
+        ctx.clearRect(0, 0, cvw, cvh);
+}
+
+// # TODO:
+// - fix render responsibility; objects should not draw themselves
+// - update time each frmae
+// - figure out how to update according to the frame while taking into account tick updates
+/** processes updates for renderable elements for a singular frame */
+function processFrame(): void {
+        if (!inst) {
+                console.error("RenderManager.renderFrame: called before RenderManager initialization");
+                return;
+        }
+        clearCv();
+
+        if (queueUpdated) queue.sort((a,b) => a.rzIdx - b.rzIdx);
+        for (const el of queue) el.render(ctx);
+        queueUpdated = false;
+}
+
+/** 
+ * recursively runs render loop, rendering each frame
+ * @param t current time
+ */
+export function renderFrame(t: DOMHighResTimeStamp): void {
+        processFrame();
+
+        loopId = requestAnimationFrame(
+                (t: DOMHighResTimeStamp) => renderFrame(t)
+        );
 }
