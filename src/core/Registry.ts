@@ -9,3 +9,8 @@ import { EntityManager } from "./EntityManager.js";
 export function addEntity(e: Entity): void {
 	EntityManager.instance.spawnEntity(e);
 }
+
+/** Removes an Entity from the game. */
+export function removeEntity(e: Entity): void {
+	EntityManager.instance.remove(e);
+}
