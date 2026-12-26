@@ -1,79 +1,128 @@
 import { Entity } from "./Entity.js";
 import type { Renderable } from "../graphics/Renderable.js";
 import type { Sprite } from "../graphics/Sprite.js";
+import { getTouchingPropertyName } from "typescript/unstable/ast";
+import { CONFIG } from "../CONFIG.js";
 
-/** Base class for Entities that can be rendered.*/
+/** 
+ * RenderableEntity consttructor args
+ */
+export type RenderableEntityProps = {
+        /* initial real-space x coordinate */
+        x: number;
+        /** initial real-space y coordinate */
+        y: number;
+        /** constant momvement speed (px/s) (scalar; positive int) */
+        speed: number;
+        /** movement direction (degrees) */
+        theta: number;
+        /** real-space to view layer x axis offset */
+        xOffset?: number;
+        /** real-space to view layer y axis offset */
+        yOffset?: number;
+        /** render height as fraction of real-space width */
+        rWidth?: number;
+        /** render width as fraction of real-space height */
+        rHeight?: number;
+        /** rendered element rotation angle in degrees (with absolute right as 0 deg, */
+        rRotation?: number;
+        /** sprite source path */
+        src: string;
+        /** rendering priority */
+        zIndex?: number
+};
+
+/** Base class for renderable Entities */
 export abstract class RenderableEntity extends Entity implements Renderable {
+        /** view-layer x coordinate */
         protected _rx: number;
+        /** view-layer y coordinate */
         protected _ry: number;
-        private _rxOffset: number;
-        private _ryOffset: number;
-        protected _rt: number;
+        /** real-space to view layer x coordinate offset */
+        protected _rxo: number;
+        /** real-space to view layer y coordinate offset */
+        protected _ryo: number;
 
+        /** view layer width */
         protected _rw: number;
+        /** view layer height */
         protected _rh: number;
 
+        /** view-layer/sprite rotation angle */
+        protected _rt: number;
+
+        /** render priority */
         protected _zIdx: number;
 
         /**
-         * Creates a RenderableEntity.
-         * @param x initial real-space x coordinate.
-         * @param y initial real-space y coordinate.
-         * @param speed movement speed.
-         * @param rw render width as a viewport fraction.
-         * @param rh render height as a viewport fraction.
-         * @param zIdx rendering priority.
-         * @param rx initial view-layer x coordinate.
-         * @param ry initial view-layer y coordinate.
+         * An Entity that is Renderable--possessing the properties of a Renderable game-element
          */
-        constructor(x: number, y: number, speed: number, rw: number, rh: number, zIdx: number, rx: number = x, ry: number = y) {
-                super(x, y, speed);
+        constructor(a: RenderableEntityProps) {
+                super(a.x, a.y, a.speed, a.theta);
 
-                this._rx = rx;
-                this._ry = ry;
-                this._rt = 0;
+                this._rxo = a.xOffset ?? 0;
+                this._ryo = a.yOffset ?? 0;
+                this._rx = this._x + this._rxo;
+                this._ry = this._y + this._ryo;
 
-                this._rw = rw;
-                this._rh = rh;
-                this._zIdx = zIdx;
+                
+                this._rw = a.rWidth ?? CONFIG.SPATIAL_CELL_WIDTH;
+                this._rh = a.rHeight ?? CONFIG.SPATIAL_CELL_HEIGHT;
+                this._rt = a.rRotation ?? 0;
 
-                this._rxOffset = rx - x;
-                this._ryOffset = ry - y;
+                this._zIdx = a.zIndex ?? CONFIG.ENTITY_DEFAULT_Z_INDEX;
         }
 
-        /** Gets the sprite's horizontal render-layer coordinate. */
+        /** get the sprite's horizontal render-layer coordinate. */
         public get rx(): number { return this._rx; }
-        
-        /** Gets the sprite's vertical render-layer coordinate. */
+
+        /** get the sprite's vertical render-layer coordinate. */
         public get ry(): number { return this._ry; }
-        
-        /** Gets the sprite's render width as a viewport fraction. */
+
+        /** get the sprite's render width as a viewport fraction. */
         public get rw(): number { return this._rw; }
 
-        /** Gets the sprite's render height as a viewport fraction. */
+        /** get the sprite's render height as a viewport fraction. */
         public get rh(): number { return this._rh; }
 
-        /** Gets the sprite's render-layer rotation angle in radians. */
+        /** get the sprite's render-layer rotation angle in radians. */
         public get rt(): number { return this._rt; }
 
-        /** Gets the rendering priority of the object. */
+        /** get the rendering priority of the object */
         public get zIdx(): number { return this._zIdx; }
 
-        /** Gets whether the Entity should be rendered. */
-        public get visibility(): boolean { return true; }
-
-        /** Gets the sprite representing the Entity's current appearance. */
+        /** get the sprite representing the Entity's current appearance. */
         public abstract get sprite(): Sprite;
 
-        /** Synchronizes the render position with the real-space position. */
-        protected syncRenderPosition(): void {
-                this._rx = this.worldX + this._rxOffset;
-                this._ry = this.worldY + this._ryOffset;
+        /** sync view layer position with real-space position */
+        protected vrSync(): void {
+                this._rx = this._x + this._rxo;
+                this._ry = this._y + this._ryo;
         }
 
-        /** Updates real-space and render-space positions while dragging. */
-        public override drag(x: number, y: number): void {
-                super.drag(x, y);
-                this.syncRenderPosition();
+        public override update(): void {
+                this.vrSync();
         }
+
+        /** dragging flag */
+        protected _isDrag: boolean;
+
+        /** Indicates whether the Entity is currently being dragged. */
+        public get dragging(): boolean { return this._isDrag; }
+
+        /** Updates the Entity's position while it is being dragged. */
+        public drag(x: number, y: number): void {
+                this._x = x;
+                this._y = y;
+
+                this._dstX = x;
+                this._dstY = y;
+
+                this._isDrag = true;
+        }
+
+        /** start dragging */
+        public drag(): void { this._isDrag = true; }
+        /** stop dragging */
+        public release(): void { this._isDrag = false; }
 }
