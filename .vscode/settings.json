@@ -1,3 +1,8 @@
 {
-    "js/ts.tsdk.path": "node_modules/typescript"
+    "js/ts.tsdk.path": "node_modules/typescript",
+    "[typescript]": {
+        "editor.tabSize": 8,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": true
+    }
 }
