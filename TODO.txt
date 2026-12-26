@@ -27,5 +27,11 @@
     - how to not clear "constant" render elements such as inventory and world frames
     - unified (modular & maintable) method to render all renderable elements; elements should not render self?
 
-# NOTE: I am too lazy to update the todo list, please use vscode's search function for "TODO" in full-world and match case mode
+# NOTE: I am too lazy to update the todo list for EVERY task
+- pls use vscode's search function for "TODO" in full-world & match case mode
 - I will regularly update per-file TODOs, also check top 15 commits for "TODO" message
+- this file will be top-level or major TODO tasks that belong to more than a single file
+
+
+- use Web Workers API?
+    - Make sure game loops (tick update, frame animation update) don't halt the entire script/game and work asynchronously
