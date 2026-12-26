@@ -1,6 +1,6 @@
 import { SpawnItem } from "./SpawnItem.js";
 import { Campfire } from "../entities/Campfire.js";
-import { addEntity } from "../entities/addEntity.js";
+import { addEntity } from "../core/Registry.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 import type { SpawnArgs } from "./SpawnArgs.js";
 

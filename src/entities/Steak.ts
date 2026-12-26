@@ -1,6 +1,6 @@
 import { CONFIG } from "../CONFIG.js";
 import { CookingParticle } from "./CookingParticle.js";
-import { addEntity } from "./addEntity.js";
+import { addEntity } from "../core/Registry.js";
 import { Food } from "./Food.js";
 
 export type CookingImages = [

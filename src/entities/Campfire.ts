@@ -1,5 +1,5 @@
 import { Block } from "./Block.js";
-import { addEntity } from "./addEntity.js";
+import { addEntity } from "../core/Registry.js";
 import { SmokeParticle } from "./SmokeParticle.js";
 import { CONFIG } from "../CONFIG.js";
 
