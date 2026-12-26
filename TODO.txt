@@ -26,3 +26,6 @@
 - RenderManager:
     - how to not clear "constant" render elements such as inventory and world frames
     - unified (modular & maintable) method to render all renderable elements; elements should not render self?
+
+# NOTE: I am too lazy to update the todo list, please use vscode's search function for "TODO" in full-world and match case mode
+- I will regularly update per-file TODOs, also check top 15 commits for "TODO" message
