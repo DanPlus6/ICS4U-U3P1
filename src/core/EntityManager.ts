@@ -5,10 +5,9 @@
 // ===============================================
 
 
-import { Entity } from "../entities/Entity.js";
-import { GameLoop } from "./GameLoop.js";
-import { SpatialGrid } from "./SpatialGrid.js";
-import { register } from './RenderManager';
+import type { Entity } from "../entities/Entity.js";
+import * as SpatialGrid from "./SpatialGrid.js";
+import * as GameLoop from "./GameLoop.js";
 
 
 /** array containing references to active Entity objects */
@@ -18,8 +17,13 @@ let active: Entity[];
 export let inst = false;
 /** intializes the EntityManager */
 export function init() {
+        if (inst) return;
+
         active = new Array<Entity>();
-        if (SpatialGrid.inst) inst = true;
+        if (SpatialGrid.inst && GameLoop.inst) {
+                inst = true;
+                console.info("EntityManager.init: initialized EntityManager");
+        }
 }
 
 /** generic constructor type */
@@ -34,22 +38,29 @@ export function spawnEntity<T extends Entity, P extends EntityProps>(
         EntityClass: EntityConstructor<T,P>, prop: EntityProps
 ): boolean {
         if (!inst) {
-                console.error("EntityManager.spawnEntity: called before EntityManager init!");
+                console.error("EntityManager.spawnEntity: called but manager not init");
                 return false;
         }
 
         const newE = new EntityClass(prop);
         active.push(newE);
-        SpatialGrid.insert(newE);
-        GameLoop.register(newE);
+        if (!SpatialGrid.insert(newE)) {
+                console.error("EntityManager.spawnEntity: fail to insert to SpatialGrid", newE);
+                return false;
+        } 
+        if (!GameLoop.register(newE)) {
+                console.error("EntityManager.spawnEntity: fail to register to GameLoop", newE);
+                return false;
+        }
 }
 
 /** removes an Entity */
 export function removeEntity(e: Entity): void {
         if (!inst) {
-                console.error("EntityManager.removeEntity: called before EntityManager init!");
+                console.error("EntityManager.removeEntity: called but manager not init");
                 return;
         }
+
         for (let i = 0; i < active.length; i++) {
                 if (e.id == active[i]!.id) {
                         SpatialGrid.remove(e);
@@ -61,9 +72,11 @@ export function removeEntity(e: Entity): void {
 /** clear all active Entities */
 export function clearEntities(): void {
         if (!inst) {
-                console.error("EntityManager.clearEntities: called before EntityManager init!");
+                console.error("EntityManager.clearEntities: called but manager not init");
                 return;
         }
+        
         SpatialGrid.clearAll();
         active = [];
+        console.info("EntityManager.clearEntities: cleared all entities");
 }
