@@ -8,7 +8,6 @@
 
 import { CONFIG } from "../CONFIG.ts";
 import type { Entity } from "../entities/Entity.ts";
-import { floorDiv } from "../lib/floorDiv.ts";
 
 /** grid to store Entity */
 let grid: Map<string, Entity[]>;
@@ -92,7 +91,7 @@ export function move(ogx: number, ogy: number, e: Entity): void {
         }
 
         // validate input
-        if (isInvalid(ogx) || isInvalid(ogy) || isInvalid(e.x) || isInvalid(e.y)) {
+        if (invalCord(ogx) || invalCord(ogy) || invalCord(e.x) || invalCord(e.y)) {
                 console.error(`SpatialGrid.move: invalid old coords or new coords: ${ogx},${ogy},${e}`);
                 return;
         }
@@ -122,10 +121,10 @@ export function getNearby(x: number, y: number, r: number = 1): Entity[] {
                 return [];
         }
 
-        const nearbyE: Entity[] = [];
+        const nearby: Entity[] = [];
 
         // validate input
-        if (isInvalid(x) || isInvalid(y)) {
+        if (invalCord(x) || invalCord(y)) {
                 console.error(`SpatialGrid.getNearby: invalid coords given: ${x},${y}`);
                 return [];
         }
@@ -133,7 +132,7 @@ export function getNearby(x: number, y: number, r: number = 1): Entity[] {
 
         // get center/containing cell's cellkey
         const [cx, cy]: number[] = posToKey(x, y).split(',').map(Number);
-        if (isInvalid(cx) || isInvalid(cy)) {
+        if (invalCord(cx) || invalCord(cy)) {
                 console.error(`SpatialGrid.getNearby: invalid cellkey got: [${x},${y}]`);
                 return [];
         }
@@ -141,13 +140,13 @@ export function getNearby(x: number, y: number, r: number = 1): Entity[] {
         // check adjacent and current cells
         for (let dx = -r; dx <= r; dx++) {
                 for (let dy = -r; dy <= r; dy++) {
-                        nearbyE.push(
+                        nearby.push(
                                 ...grid.get(`${cx! + dx},${cy! + dy}`) ?? []
                         );
                 }
         }
 
-        return nearbyE;
+        return nearby;
 }
 
 /**
@@ -163,19 +162,19 @@ function posToKey(x: number, y: number): string {
         }
 
         // validate input
-        if (isInvalid(x) || isInvalid(y)) {
+        if (invalCord(x) || invalCord(y)) {
                 console.error(`SpatialGrid.posToKey: invalid x or y; supplied {${x},${y}}`);
                 return '0,0';
         }
-        return `${floorDiv(x,gcw)}, ${floorDiv(y,gch)}`;
+        return `${Math.floor(x/gcw)}, ${Math.floor(y/gch)}`;
 }
 
 /**
- * unified argument validator for SpatialGrid methods
+ * universal coordinate validator for SpatialGrid methods
  * @param n value to check
  * @returns true if value is INVALID and false if it's VALID
  */
-function isInvalid(n: number | undefined): boolean {
+function invalCord(n: number | undefined): boolean {
         if (typeof n != 'number') return true;
         if (isNaN(n)) return true;
         if (n < 0) return true;
