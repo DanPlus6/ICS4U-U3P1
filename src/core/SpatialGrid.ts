@@ -1,12 +1,14 @@
 // ============================================
 // spatial grid for containing "real-space layer" game elements (Entity)
 // for optimizing proximity reliant object-to-object checks such as collision detection
+// grid cells division are proportional to viewport dimensions; if cannot divide fully
+// based on configured dimensions, final cells will use remainder
 // ============================================
 
 
 import { CONFIG } from "../CONFIG.ts";
 import type { Entity } from "../entities/Entity.ts";
-
+import { floorDiv } from "../lib/floorDiv.ts";
 
 /** grid to store Entity */
 let grid: Map<string, Entity[]>;
@@ -15,12 +17,10 @@ let gcw: number;
 /** desired height of each spatial cell in the grid */
 let gch: number;
 
-/**
- * initialize spatial grid based on viewport dimensions
- * note: if cannot divide fully based on configured
- * dimensions, final cells will use remainder
- */
-function init() {
+/** manager initialization state */
+let inst = false;
+/** initialize spatial grid */
+export function init() {
         let vw = document.documentElement.clientWidth;
         let vh = document.documentElement.clientHeight;
 
@@ -43,6 +43,8 @@ function init() {
                         grid.set(`${x},${y}`, new Array<Entity>());
                 }
         }
+
+        inst = true;
 }
 
 /**
@@ -50,9 +52,11 @@ function init() {
  * @param e Entity to be added to spatial grid
  */
 export function insert(e: Entity): void {
-        if (grid) {
-                grid.get(posToKey(e.x, e.y))!.push(e);
+        if (!inst) {
+                console.error("SpatialGrid.insert: called but manager not init");
+                return;
         }
+        grid.get(posToKey(e.x, e.y))!.push(e);
 }
 
 /** 
@@ -61,6 +65,11 @@ export function insert(e: Entity): void {
  * @param e entity to be removed
  */
 export function remove(e: Entity): void {
+        if (!inst) {
+                console.error("SpatialGrid.insert: called but manager not init");
+                return;
+        }
+
         const k: string = posToKey(e.x, e.y);
         const cell: Entity[] = grid.get(k) ?? [];
 
@@ -77,6 +86,11 @@ export function remove(e: Entity): void {
  * @param e current (updated) entity object
  */
 export function move(ogx: number, ogy: number, e: Entity): void {
+        if (!inst) {
+                console.error("SpatialGrid.insert: called but manager not init");
+                return;
+        }
+
         // validate input
         if (isInvalid(ogx) || isInvalid(ogy) || isInvalid(e.x) || isInvalid(e.y)) {
                 console.error(`SpatialGrid.move: invalid old coords or new coords: ${ogx},${ogy},${e}`);
@@ -103,6 +117,11 @@ export function move(ogx: number, ogy: number, e: Entity): void {
  * @returns array of references to entities in nearby spatial cells; fallback empty arr on error
  */
 export function getNearby(x: number, y: number, r: number = 1): Entity[] {
+        if (!inst) {
+                console.error("SpatialGrid.insert: called but manager not init");
+                return [];
+        }
+
         const nearbyE: Entity[] = [];
 
         // validate input
@@ -138,12 +157,17 @@ export function getNearby(x: number, y: number, r: number = 1): Entity[] {
  * @returns cell key of location; fallback '0,0' on error
  */
 function posToKey(x: number, y: number): string {
+        if (!inst) {
+                console.error("SpatialGrid.insert: called but manager not init");
+                return '0,0';
+        }
+
         // validate input
         if (isInvalid(x) || isInvalid(y)) {
                 console.error(`SpatialGrid.posToKey: invalid x or y; supplied {${x},${y}}`);
                 return '0,0';
         }
-        return `${(x + gcw - 1) / gcw}, ${(y + gch - 1) / gch}`;
+        return `${floorDiv(x,gcw)}, ${floorDiv(y,gch)}`;
 }
 
 /**
@@ -158,5 +182,3 @@ function isInvalid(n: number | undefined): boolean {
 
         return false;
 }
-
-
