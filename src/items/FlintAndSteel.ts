@@ -1,7 +1,7 @@
 import { SparkParticle } from "../entities/SparkParticle.js";
 import { ToolItem } from "./ToolItem.js";
-import { AssetLoader } from "../graphics/AssetLoader.js";
-import { EntityManager } from "../core/EntityManager.js";
+import { addEntity } from "../core/Registry.js";
+import { RenderManager } from "../core/RenderManager.js";
 
 /** Class for the FlintAndSteel */
 export class FlintAndSteel extends ToolItem{
@@ -13,8 +13,6 @@ export class FlintAndSteel extends ToolItem{
         private _emitInterval: number = 10;
         /** The velocity of how fast the object is being shot */
         private velocity: number;
-        /** Sprites for the sparks */
-        private sparkSprites: [HTMLImageElement, ...HTMLImageElement[]];
         /** How long the sparks exist for */
         private sparkLife: number;
         /** The current cooldown for the FlintAndSteel */
@@ -39,9 +37,10 @@ export class FlintAndSteel extends ToolItem{
          * @param sparkLife How long the spark exists
          * @param sparkSprites The sprites for the Sprites
          */
-        constructor(x: number, y: number, height: number, width: number, rotAngle: number,
+        constructor(x: number, y: number, rotAngle: number,
         R: number = 255, G: number = 255, B: number = 255, A: number = 255, src: string, zIdx: number, velocity: number, sparkLife: number){
-                super(x, y, width, height, rotAngle, R, G, B, A, src, zIdx);
+                const { cvh, cvw } = RenderManager.inst();
+                super(x, y, FlintAndSteel.RENDER_WIDTH*cvw, FlintAndSteel.RENDER_HEIGHT*cvh, rotAngle, R, G, B, A, src, zIdx);
                 this.enchanted = false;
                 this.velocity = velocity;
                 this.sparkLife = sparkLife;
@@ -63,8 +62,7 @@ export class FlintAndSteel extends ToolItem{
         /** Creates the sparks particle */
         emitSpark(): void{
                 if (this.emissionReady){
-                        this.sparkSprites = AssetLoader.inst().get("spark") as [HTMLImageElement, ...HTMLImageElement[]];
-                        EntityManager.instance.spawnEntity(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.sparkSprites, this.rzIdx - 1));
+                        addEntity(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.rzIdx - 1));
                         this.emissionReady = false;
                         this.currentCD = 0;
                 }
