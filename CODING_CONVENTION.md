@@ -1,4 +1,4 @@
 - 8 space indentation
 - code order in classes: imports, private attributes, public attributes, getters, constructor, private methods, public methods
 - code order in scripts: major comments heading, imports, code split by category/responsibility with categories ordered by most to least importance (make sure code used by others comes first) (order: "private" vars, exported/"public" vars, functions)
-- folder/directory organization TO-BE-DETERMINED
+- folder/directory organization refer to FILE_CONVENTIONS.md
