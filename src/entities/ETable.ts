@@ -1,5 +1,4 @@
-import { EntityManager } from "../core/EntityManager.js";
-import { AssetLoader } from "../graphics/AssetLoader.js";
+import { addEntity } from "../core/Registry.js";
 import { Block } from "./Block.js";
 import { EParticle } from "./EParticle.js";
 
@@ -13,8 +12,6 @@ export class ETable extends Block{
         private static readonly RENDER_HEIGHT = 1/30;
         /** The current timer for emitting particles */
         private emitTimer = 0;
-        /** The enchatment particle images */
-        private eParticlesImages: [HTMLImageElement, ...HTMLImageElement[]];
         /** The enchantment table image */
         private eTableImage: HTMLImageElement;
         /** The speed of the enchantment particle */
@@ -50,9 +47,8 @@ export class ETable extends Block{
         }
         /** Create the EnchantmentTable Particle */
         public spawnEParticle(){
-                this.eParticlesImages = AssetLoader.inst().get(`eParticle`) as [HTMLImageElement, ...HTMLImageElement[]];
                 let x: number = Math.floor(Math.random() * (this.worldX + 10 - this.worldX + 1) + this.worldX);
-                EntityManager.instance.spawnEntity(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1, this.eParticlesImages));
+                addEntity(new EParticle(x, this.worldY, this.particleLife, this.particleSpeed, this.zIdx - 1));
         } 
 
 }
