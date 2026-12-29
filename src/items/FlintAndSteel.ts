@@ -52,6 +52,7 @@ export class FlintAndSteel extends ToolItem{
         /** Updates when the object position */
         override update(): void {
                 super.drag();
+                //if the current cooldown is over
                 if (this.currentCD == this._emitInterval){
                         this.emissionReady = true;
                 }
@@ -61,6 +62,7 @@ export class FlintAndSteel extends ToolItem{
         }
         /** Creates the sparks particle */
         emitSpark(): void{
+                //if the flintAndSteel is ready to fire
                 if (this.emissionReady){
                         addEntity(new SparkParticle(this.x + this.width/2, this.y + this.height/2, this.velocity, this.sparkLife, this.rzIdx - 1));
                         this.emissionReady = false;

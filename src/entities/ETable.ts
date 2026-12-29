@@ -36,6 +36,7 @@ export class ETable extends Block{
                 return this.eTableImage;
         }
         public override update(): void {
+                //if the cooldown is finished
                 if (this.emitTimer == ETable.EMIT_INTERVAL){
                         this.spawnEParticle();
                         this.emitTimer = 0;
