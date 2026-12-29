@@ -1,5 +1,6 @@
 import { RenderableEntity } from "./RenderableEntity.js";
 import { RenderManager } from "../core/RenderManager.js";
+import { removeEntity } from "../core/Registry.js";
 
 export type SmokeArgs = {
 	x: number;
@@ -45,6 +46,7 @@ export class SmokeParticle extends RenderableEntity {
                         const nx = this.worldX + this._vx;
                         if (this.worldY + this._vy < 0 || nx < 0 || nx > 1) {
                                 this.deactivate();
+                                removeEntity(this);
                                 return;
                         }
                         this.updateMotion();
@@ -52,7 +54,10 @@ export class SmokeParticle extends RenderableEntity {
 
                 this.decreaseLife();
                 this.fade();
-                if (this.isExpired()) this.deactivate();
+                if (this.isExpired()){
+                        this.deactivate();
+                        removeEntity(this);
+                }
         }
 
         /**

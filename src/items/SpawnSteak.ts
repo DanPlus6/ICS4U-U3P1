@@ -1,7 +1,7 @@
 import { SpawnItem } from "./SpawnItem.js";
 import type { SpawnArgs } from "./SpawnArgs.js";
 import { Steak, type CookingImages } from "../entities/Steak.js";
-import { addEntity } from "../entities/addEntity.js";
+import { addEntity } from "../core/Registry.js";
 import { AssetLoader } from "../graphics/AssetLoader.js";
 
 export class SpawnSteak extends SpawnItem{

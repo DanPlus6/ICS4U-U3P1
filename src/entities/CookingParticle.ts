@@ -1,6 +1,7 @@
 import { CONFIG } from "../CONFIG.js";
 import { RenderableEntity } from "./RenderableEntity.js";
 import { RenderManager } from "../core/RenderManager.js";
+import { removeEntity } from "../core/Registry.js";
 
 export type CookingArgs = {
 	x: number;
@@ -47,7 +48,10 @@ export class CookingParticle extends RenderableEntity {
                 this.updateMotion();
                 this.decreaseLife();
                 this.alpha = Math.min(1, this.life / 10);
-                if (this.isExpired()) this.deactivate();
+                if (this.isExpired()){
+                        this.deactivate();
+                        removeEntity(this);
+                }
         }
 
 	/** Visual-only: does not interact with other simulation objects. */
