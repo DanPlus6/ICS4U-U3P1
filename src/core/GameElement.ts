@@ -1,3 +1,12 @@
+/** properties for initializing a GameElement */
+export interface GameElementProps {}
+
+/** 
+ * A GameElement is any element that is part of the game  
+ * This refers to almost everything in the game window, for example: visual ui,  
+ * clickable elements, hitboxes and invisible barriers, interactable or collideable  
+ * entities living in the simualation
+ */
 export abstract class GameElement {
         /** game element's unique identifier */
         private _id: string;
