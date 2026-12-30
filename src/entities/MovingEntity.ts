@@ -1,4 +1,11 @@
-import { Entity } from "./Entity";
+import { Entity, type EntityProps } from "./Entity";
+
+export interface MovingEntityProps extends EntityProps {
+        /** starting simulation momvement speed (constant) (scalar; positive int) */
+        speed: number;
+        /** starting simulation movement direction (degrees) */
+        theta: number;
+}
 
 export abstract class MovingEntity extends Entity {
         /** real space destination x coordinate */
@@ -17,20 +24,15 @@ export abstract class MovingEntity extends Entity {
 
         /**
          * An Entity that's able to move
-         *
-         * @param x starting x coordinate
-         * @param y starting y coordinate
-         * @param speed momvement speed (constant) (scalar; positive int)
-         * @param theta movement direction (degrees)
          */
-        constructor(x: number, y: number, speed: number, theta: number = 0) {
-                super(x,y);
+        constructor(props: MovingEntityProps) {
+                super(props);
 
-                this._dstX = x;
-                this._dstY = y;
+                this._dstX = props.x;
+                this._dstY = props.y;
                 
-                this._spd = speed;
-                this._th = theta;
+                this._spd = props.speed;
+                this._th = props.theta;
         }
 
         /** get current real space velocity x component */
