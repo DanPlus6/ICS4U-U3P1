@@ -7,13 +7,25 @@
 
 ## Assets
 
-### CSS
+### Web Assets
 
-- all CSS in `assets/styles.css` (or `assets/css/foo.css` if multiple)
+#### CSS
 
-### Images
+- all CSS in `assets/web/styles.css` (or `assets/web/css/foo.css` if multiple)
 
-#### Quality
+#### Images
+
+- all web (non game) images in `assets/web/img/`
+
+### Game Assets
+
+- everything in `assets/game`
+- game assets are currently organized by dependent object as this is a small game that's yet to encounter shared/duplicate assets
+- this means audio and images could both be inside of a 
+
+#### Images
+
+##### Quality
 
 To convert between types (creates copy) (npx if you have npm, but bun is HIGHLY suggested (this was written by David :>))
 
@@ -28,20 +40,10 @@ best to worst quality (you can only keep or lose quality when changing between t
 - `.jpg` is for large images (backgrounds)
 - `.webp` is for web images, low quality but fast load
 
-#### Organization
+##### Organization
 
-##### Sprites
-
-- everything in `assets/img/sprite`
 - make subfolders based on parent class names (skip w/ discretion) 
-  - format: `assets/img/sprite/⁎⁎⁎<Parent' names>⁎⁎⁎/ObjectName.png`
-  - ex: `assets/img/sprite/item/FireExtinguisher.png`
-- multi frame sprites add underscore with zero-indexed frame number
-  - format: `assets/img/sprite/⁎⁎⁎<Parent' names>⁎⁎⁎/ObjectName_#.png`
-  - `assets/img/sprite/food/Steak_0.png`
+  - format: `assets/game/⁎⁎⁎<Parent names>⁎⁎⁎/<object name>/<asset variable name>.png`
+  - ex: `assets/game/Entity/Item/FireExtinguisher.png`
+  - ex: `assets/game/Entity/Food/Steak/cookSprite_3.png`
 - going by object name makes things easier as typescript, being a horrible language, can probably get the string of a classname and use that to find sprite path
-
-##### Web Images (e.g tab icon, images in a tutorial/documentation page)
-
-- `assets/img/web`
-- make subfolders from there

@@ -2,11 +2,30 @@
 import fs from 'fs';
 import path from 'path';
 
-const files = fs.readdirSync(
-        'assets/game/',
-        { recursive: !!1, withFileTypes: !!1 }
+// find assets
+const assetDir = 'assets/game/';
+
+const filePaths: string[] = fs.readdirSync(
+        assetDir,
+        { recursive: true, withFileTypes: true }
 )
         .filter((e) => e.isFile())
         .map((e) => path.join(e.parentPath, e.name));
 
-console.log(files)
+
+// write manifest
+const file = 'assets/game/AssetManifest.ts';
+
+const header = `/** Paths to all game assets for asset pre-loading */
+export const ASSET_PATHS: readonly string[] = [\n`;
+
+const footer = "];";
+
+fs.writeFileSync(file, header);
+for (const f of filePaths) {
+        fs.appendFileSync(
+                file,
+                `    "${f}",\n`
+        );
+}
+fs.appendFileSync(file, footer);
