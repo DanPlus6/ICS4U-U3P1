@@ -1,5 +1,12 @@
+import { GameElement, type GameElementProps } from '../core/GameElement';
 import type { Updateable } from "../core/Updateable";
-import { GameElement } from '../core/GameElement';
+
+export interface EntityProps extends GameElementProps {
+        /** starting simulation x coordinate */
+        x: number;
+        /** starting simulation y coordinate */
+        y: number;
+};
 
 export abstract class Entity extends GameElement implements Updateable {
         /** real space x coordinate */
@@ -8,16 +15,13 @@ export abstract class Entity extends GameElement implements Updateable {
         protected _y: number;
 
         /**
-         * An 'game element' that exists in the "real-space layer,"
-         * able to interact with other (real-space) 'game elements'
-         *
-         * @param x starting x coordinate
-         * @param y starting y coordinate
+         * An 'game element' that exists in the "simulation layer,"
+         * able to interact with other (simulation) 'game elements'
          */
-        constructor(x: number, y: number) {
+        constructor(props: EntityProps) {
                 super();
-                this._x = x;
-                this._y = y;
+                this._x = props.x;
+                this._y = props.y;
         }
 
         /** get real space x coordinate */
