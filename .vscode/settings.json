@@ -1,6 +1,28 @@
 {
     "js/ts.tsdk.path": "node_modules/typescript",
+    "[javascript]": {
+        "files.eol": "\n",
+        "editor.tabSize": 8,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": true
+    },
     "[typescript]": {
+        "files.eol": "\n",
+        "editor.tabSize": 8,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": true
+    },
+    "[shellscript]": {
+        "files.eol": "\n",
+        "editor.tabSize": 8,
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": true
+    },
+    "[python]": {
+        "editor.defaultColorDecorators": "never",
+        "editor.formatOnType": true,
+        "editor.wordBasedSuggestions": "off",
+        "files.eol": "\n",
         "editor.tabSize": 8,
         "editor.insertSpaces": true,
         "editor.detectIndentation": true

@@ -2,3 +2,4 @@
 - code order in classes: imports, private attributes, public attributes, getters, constructor, private methods, public methods
 - code order in scripts: major comments heading, imports, code split by category/responsibility with categories ordered by most to least importance (make sure code used by others comes first) (order: "private" vars, exported/"public" vars, functions)
 - folder/directory organization refer to FILE_CONVENTIONS.md
+- make sure to include `.ts` extension in imports to avoid not-found errors after transpiling into javascript
