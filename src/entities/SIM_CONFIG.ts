@@ -1,4 +1,4 @@
-/** real-space layer configs */
+/** simulation layer configs */
 export const SIM_CONFIG = {
         // dimensions of game elements
         // # TODO: move all data from src/dimensionsConfigNotes.md to here

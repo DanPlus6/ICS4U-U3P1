@@ -60,7 +60,7 @@ Our project is a 2D sandbox web-game with focus on particle simulation. In this 
 - Finish the low level abstract classes/contracts by Dec. 10th
 - Finish core game engines by Dec 11th
 - Finish all queen-level stuff by Dec 13th
-- Finish real-space layer implementations by Dec 14th
+- Finish simulation layer implementations by Dec 14th
 - Finish inventory-item-world interaction by Dec 15th
 - Testing, checking with project reqs by Dec 17th
 - Submission 18th
@@ -210,12 +210,12 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 **\#Item**
 
 - Base class for anything held by the Inventory
-- Items describe selectable inventory entries; they are not automatically real-space simulation objects
+- Items describe selectable inventory entries; they are not automatically simulation simulation objects
 
 **\#SpawnItem**
 
 - A type of Item representing a placeable object, similar to a spawn egg
-- It is not the actual real-space object
+- It is not the actual simulation object
 - Using a SpawnItem creates a corresponding Entity
 
 **FoodSpawnItem**
@@ -231,7 +231,7 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 **\#ToolItem**
 
 - A type of Item used to interact with the simulation
-- A ToolItem is not placed as a persistent real-space Entity and is not itself part of real-space collision handling
+- A ToolItem is not placed as a persistent simulation Entity and is not itself part of simulation collision handling
 - Example: user selects/drags a Fire Extinguisher and uses it; the tool interaction ends when the user releases it
 - A toolitem may have an interaction capability without having a collision capability
 
@@ -246,13 +246,13 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 - A concrete ToolItem
 - Used to turn on a Campfire
 
-## Entity and real-space terms
+## Entity and simulation terms
 
 **\#Entity**
 
 - Base class for objects that exist in the simulation world.
 - Entities are created by using suitable SpawnItems.
-- An Entity may have position or other real-space state, and may support relevant capabilities.
+- An Entity may have position or other simulation state, and may support relevant capabilities.
 - Do not assume every Entity must implement every capability or be updated every frame; those requirements depend on the specific subclass and its behaviour.
 
 **\#Food**
@@ -308,7 +308,7 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 
 **Particle**
 
-- Base class for decorative or visual effects that are rendered but do not participate in real-space collision or interaction checks
+- Base class for decorative or visual effects that are rendered but do not participate in simulation collision or interaction checks
 - Visual-only particles should not need simulation collision logic
 
 **CookingParticle**
@@ -345,7 +345,7 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 
 **SpatialGrid**
 
-- Organizes relevant real-space objects by their positions
+- Organizes relevant simulation objects by their positions
 - Helps identify nearby objects for collision and interaction checks
 - It is an organization/query structure; it does not necessarily need to own the actual collision response logic
 
@@ -358,11 +358,11 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 **\*Interactable**
 
 - Represents the capability to participate in a defined interaction.
-- Interaction is not necessarily the same as physical collision. For example, a ToolItem may be used on a Campfire without itself becoming a collidable real-space object
+- Interaction is not necessarily the same as physical collision. For example, a ToolItem may be used on a Campfire without itself becoming a collidable simulation object
 
 **CollisionManager**
 
-- Coordinates collision detection and/or collision response between relevant real-space objects.
+- Coordinates collision detection and/or collision response between relevant simulation objects.
 - Its exact responsibilities should be defined separately from the SpatialGrid’s role in organizing nearby objects.
 
 **EntityManager**
@@ -457,7 +457,7 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 - **Particle** is the abstract base for visual-only particles
   - **CookingParticle**
 - **Renderable, Render2DData, Sprite, AssetLoader,** and **Canvas** support drawing
-- Visual-only particles are rendered but are not added to real-space collision or interaction checks
+- Visual-only particles are rendered but are not added to simulation collision or interaction checks
 - Rendering should display simulation state without taking over gameplay decisions
 
 **Updating and coordination**
@@ -473,7 +473,7 @@ NOTE*: **bold** is a class, **\#bold-w-hashtag*** *is abstract, **\*bold-w-aster
 
 - **EntityManager:** Entity lifecycle; create, activate, deactivate, remove
 - **ElementPool:** Reuse inactive object instances
-- **SpatialGrid:** Organize/query nearby real-space objects
+- **SpatialGrid:** Organize/query nearby simulation objects
 - **CollisionManager:** coordinate collision detection/response
 - **ParticleManager:** Manage particle lifecycle and pooling
 - **GameLoop:** Schedule updates and rendering
@@ -539,7 +539,7 @@ src/
 
 - items/ is separate from entities/ because Items and Entities are separate hierarchies
 - [CampfireEmissionComponent.ts](http://CampfireEmissionComponent.ts) is shown separately because the Campfire owns a component with its own update timer
-- RealParticle classes are placed with simulation entities because they participate in real-space behaviour
+- RealParticle classes are placed with simulation entities because they participate in simulation behaviour
   - Visual-only Particle classes are placed in graphics/
 - Some files may be combined if they remain small and cohesive
 - SpatialGrid and ElementPool are in core/ as shared infrastructure (can change)
@@ -580,7 +580,7 @@ Kinematic2D
 
 Our project is a 2D particle simulation displayed on an HTML5 **Canvas**. The user selects objects from an **Inventory** and places them into the simulation. The project separates inventory objects from the actual objects that exist in the simulation so that each class has a clear responsibility.
 
-The Inventory stores **Items.** Items are divided into two main categories: **SpawnItems** and **ToolItems**. A SpawnItem represents an object that the user can place onto the Canvas, similar to a spawn egg in a game. It is not the actual object that appears in the simulation. Instead, using a SpawnItem creates the corresponding **Entity.** **FoodSpawnItems** create **Food** Entities, while **BlockSpawnItems** create **Block** Entities. ToolItems are different: they are used to **interact** with the simulation but do not become persistent objects in the **real-space** world. For example, **Fire Extinguisher** is a ToolItem rather than a placed Entity.
+The Inventory stores **Items.** Items are divided into two main categories: **SpawnItems** and **ToolItems**. A SpawnItem represents an object that the user can place onto the Canvas, similar to a spawn egg in a game. It is not the actual object that appears in the simulation. Instead, using a SpawnItem creates the corresponding **Entity.** **FoodSpawnItems** create **Food** Entities, while **BlockSpawnItems** create **Block** Entities. ToolItems are different: they are used to **interact** with the simulation but do not become persistent objects in the **simulation** world. For example, **Fire Extinguisher** is a ToolItem rather than a placed Entity.
 
 Entities are the actual objects that occupy the simulation space. Entity is an abstract base class, with Food and Block as abstract categories beneath it. Food represents objects that can respond to compatible **particles.** Food does not **block or redirect** particle movement in the planned design. Some Food types can be **cooked,** but not every Food must respond to every particle. Block represents objects that occupy **space** and can affect particle movement. The exact behaviour depends on the specific Block type.
 
@@ -594,7 +594,7 @@ The **Fire Extinguisher** is a ToolItem that can be used to **turn off** a Campf
 
 The project distinguishes **RealParticles** from **visual-only** **Particles.** RealParticles, such as Smoke or Foam, participate in simulation behaviour and may collide with or interact with Entities. Visual-only Particles, such as the cooking effects emitted by Steak, are drawn on the Canvas but do not participate in collision or interaction checks. This prevents purely decorative effects from requiring unnecessary simulation logic.;
 
-The **GameLoop** coordinates **updating** and **rendering** through “window.requestAnimationFrame()”. It updates objects and components that need their state advanced, such as moving particles and the Campfire’s particle-emission component. The **SpatialGrid** organizes relevant real-space objects so collision and interaction checks can focus on nearby objects. The **EntityManager** manages the **lifecycle** of **active** Entities, while **ElementPool** provides a separate mechanism for reusing **inactive objects.** Rendering responsibilities are kept separate from gameplay behaviour: the Canvas and rendering classes display the simulation, while the real-space entities and particle systems determine what happens in it.
+The **GameLoop** coordinates **updating** and **rendering** through “window.requestAnimationFrame()”. It updates objects and components that need their state advanced, such as moving particles and the Campfire’s particle-emission component. The **SpatialGrid** organizes relevant simulation objects so collision and interaction checks can focus on nearby objects. The **EntityManager** manages the **lifecycle** of **active** Entities, while **ElementPool** provides a separate mechanism for reusing **inactive objects.** Rendering responsibilities are kept separate from gameplay behaviour: the Canvas and rendering classes display the simulation, while the simulation entities and particle systems determine what happens in it.
 
 ## ---
 
@@ -631,7 +631,7 @@ The design should use **abstract classes** where they provide **shared** propert
 *Estimated project due date: **Dec. 16th***
 
 - Finish the lowest-level interfaces and foundational abstractions by Dec. 7th
-- Finish the real-space layer by Dec. 10th
+- Finish the simulation layer by Dec. 10th
 
 Can be adjusted\!
 
@@ -734,12 +734,12 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
 **SpawnItem**
 
 - Is-a **Item**
-- “spawn eggs” for objects, not the actual real-space objects
+- “spawn eggs” for objects, not the actual simulation objects
 
 **ToolItem**
 
 - Is-a **Item**
-- can interact, is not collideable, does not get “spawned” into real-space
+- can interact, is not collideable, does not get “spawned” into simulation
 - e.g fire extinguisher, drag on screen, disappear on mouse lift
 
 **FireExtinguisher**
@@ -761,7 +761,7 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
 - Updates all **Updateable** (update everything per FPS)
 
 **Spatial grid** (class) (holds all interactable/collideable game objects, cares about collision and interaction)
-**ElementPool** (class) (holds all real-space-layer objects, cares about existence so unused entities can be reset to create new entities)
+**ElementPool** (class) (holds all simulation-layer objects, cares about existence so unused entities can be reset to create new entities)
 **Food** (class)
 
 **RealParticle** (class) (particle that implements *Interactable* may have collision or cook food on contact)
@@ -801,7 +801,7 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
 
 **SpatialGrid**.ts
 
-- spatial grid for containing bottom "real-space layer" game objects for collision checking
+- spatial grid for containing bottom "simulation layer" game objects for collision checking
 
 **Updateable**.ts
 
@@ -817,7 +817,7 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
 
 **Entity**.ts
 
-- class for defining "entities," base real-space objects
+- class for defining "entities," base simulation objects
 
 **EntityManager**.ts
 
@@ -825,7 +825,7 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
 
 **Kinematic2D**.ts
 
-- contract for 2d kinematic quantities for real-space game objects (should be entities) (x,y, velocity, theta)
+- contract for 2d kinematic quantities for simulation game objects (should be entities) (x,y, velocity, theta)
 
 **ParticleManager**.ts
 
@@ -864,8 +864,8 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
 - **Outside-of-space**
   - **Inventory (items and how many you have)**
     - **Item (held by inventory) (class)**
-      - **SpawnItem** (class) (“spawn eggs” for objects, not the actual real-space objects)
-      - **ToolItem** (class) (can interact, is not collideable, does not get “spawned” into real-space) (e.g fire extinguisher, drag on screen, disappear on mouse lift)
+      - **SpawnItem** (class) (“spawn eggs” for objects, not the actual simulation objects)
+      - **ToolItem** (class) (can interact, is not collideable, does not get “spawned” into simulation) (e.g fire extinguisher, drag on screen, disappear on mouse lift)
         - **FireExtinguisher** (class) (child of ToolItem, has particle spawner interface)
   - **Input manager** (receives input (map of key as string to boolean meaning if pressed)
   - **Game loop (singleton?)**
@@ -873,7 +873,7 @@ NOTE: **bold** is a class, **\*bold-with-asterisk** is an interface, **“quotat
     - **Updateable (class) (is this needed) (all game elements that are updated every tick/frame)**
 - **Real space layer**
   - **Spatial grid** (class) (holds all interactable/collideable game objects, cares about collision and interaction)
-  - **ElementPool** (class) (holds all real-space-layer objects, cares about existence so unused entities can be reset to create new entities)
+  - **ElementPool** (class) (holds all simulation-layer objects, cares about existence so unused entities can be reset to create new entities)
     - **Food** (class)
     - **RealParticle** (class) (particle that implements *Interactable* may have collision or cook food on contact)
 - **View only layer**
@@ -913,11 +913,11 @@ src/├── **index**.ts
 
 │   ├── **SpatialGrid**.ts
 
-- spatial grid for containing bottom "real-space layer" game objects for collision checking
+- spatial grid for containing bottom "simulation layer" game objects for collision checking
 
 │   └── **Updateable**.ts  		// contract for updateable game objects (e.g particles, player, walls) for managers
 
-├── entities    			// bottom/real-space layer stuff│   ├── **Collideable**.ts
+├── entities    			// bottom/simulation layer stuff│   ├── **Collideable**.ts
 
 - contract for collideable game objects
 
@@ -927,7 +927,7 @@ src/├── **index**.ts
 
 │   ├── **Entity**.ts
 
-- class for defining "entities," base real-space objects
+- class for defining "entities," base simulation objects
 
 │   ├── **EntityManager**.ts
 
@@ -935,7 +935,7 @@ src/├── **index**.ts
 
 │   ├── **Kinematic2D**.ts
 
-- contract for 2d kinematic quantities for real-space game objects (should be entities) (x,y, velocity, theta)
+- contract for 2d kinematic quantities for simulation game objects (should be entities) (x,y, velocity, theta)
 
 │   └── **ParticleManager**.ts
 
