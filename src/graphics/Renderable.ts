@@ -1,7 +1,8 @@
+import type { GameElement } from "../core/GameElement.js";
 import type { Sprite } from "./Sprite.js";
 
 /** contract for neccesary data and methods exposed for a renderable game element */
-export interface Renderable {
+export interface Renderable extends GameElement {
         /** view-layer x coordinate */
         get rx(): number;
         /** view-layer y coordinate */
