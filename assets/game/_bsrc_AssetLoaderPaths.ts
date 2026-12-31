@@ -14,7 +14,7 @@ const filePaths: string[] = fs.readdirSync(
 
 
 // write manifest
-const file = 'assets/game/AssetManifest.ts';
+const file = 'assets/game/ASSET_PATHS.ts';
 
 const header = `/** Paths to all game assets for asset pre-loading */
 export const ASSET_PATHS: readonly string[] = [\n`;

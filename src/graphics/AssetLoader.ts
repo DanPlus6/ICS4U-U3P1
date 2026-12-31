@@ -11,26 +11,27 @@
 // =====================================================================
 
 
-/** lock for whether current loading to prevent repeated attempts */
-let lock: boolean | null;
+/** track whether currently loading to prevent repeated attempts */
+let loadingLock: boolean | null;
 
 /** assets by path */
 let assets: Map<string, HTMLElement>;
 
-/** whether asset loader already initialized (does NOT imply all assets finished loading) */
+/** whether asset loader already initialized AND all assets __finished loading__ */
 export let inst = false;
 /** initialize the AssetLoader */
 function init() {
+        if (inst) return;
+
         assets = new Map<string, HTMLElement>();
+        loadAll();
 }
 
-/** whether every needed asset has been fully loaded */
-export let finished = false;
 /** load all sprites from manifest */
 export async function loadAll(): Promise<void> {
         if (lock) return;
 
-        finished = await load(manifest, onProgress, root, ext).then(ok => {
+        finished = await load().then(ok => {
                 if (!ok) lock = null; // allow a retry after any failure
                 return ok;
         });
@@ -90,15 +91,15 @@ async function load(onProgress: ((loaded: number, total: number) => void) | unde
  * @returns the sprites in index order.return
  */
 export function getAsset(key: string): HTMLImageElement[] {
-        if (!) {
-                console.error(`AssetLoader.get("${name}"): assets are not loaded yet. Await loadAll() before starting the game.`);
+        if (!inst) {
+                console.error(`AssetLoader.get: assets are not loaded yet. Await loadAll() before starting the game.`);
                 return [new Image()];
         }
 
-        const set: HTMLImageElement[] | undefined = sprites.get(name);
+        const set: HTMLImageElement[] | undefined = sprites.get();
 
         if (!set) {
-                console.error(`AssetLoader.get(): unknown sprite set "${name}". Is it in the sprite manifest?`);
+                console.error(`AssetLoader.get(): unknown sprite set "${}". Is it in the sprite manifest?`);
                 return [new Image()];
         }
 
