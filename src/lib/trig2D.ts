@@ -19,10 +19,10 @@ export function degrees(rad: number): number { return rad * (180 / Math.PI); }
 /**
  * Gets vector's x,y components
  * @param mag vector magnitude
- * @param dir vector direction
+ * @param dir vector direction in radians
  * @returns x component, y component as an array
  */
-export function vecCmp(mag: number, dir: number): [number, number] { // why doesn't JS/TS have tuples or int 😡
+export function vecComps(mag: number, dir: number): [number, number] { // why doesn't JS/TS have tuples or int 😡
         mag = Math.abs(mag);
         return [mag * Math.cos(dir), mag * Math.sin(dir)];
 }

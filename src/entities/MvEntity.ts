@@ -1,8 +1,8 @@
 import { Entity, type EntityProps } from './Entity.ts';
 import { radians, vecComps } from '../lib/trig2D.ts';
 
-/** Properties for constructing MovingEntity */
-export interface MovingEntityProps extends EntityProps {
+/** Properties for constructing MvEntity */
+export interface MvEntityProps extends EntityProps {
         /** initial simulation momvement speed (scalar) */
         spd: number;
         /** initial simulation movement direction (degrees) (will be convert to radians) */
@@ -10,7 +10,7 @@ export interface MovingEntityProps extends EntityProps {
 }
 
 /** An Entity that's able to move */
-export abstract class MovingEntity extends Entity {
+export abstract class MvEntity extends Entity {
         /** simulation scalar momvement speed */
         protected _spd: number;
         /** simulation movement direction (**radians**) */
@@ -31,7 +31,7 @@ export abstract class MovingEntity extends Entity {
         /** get current real space velocity y component */
         public get vy(): number { return this._vy; }
 
-        constructor(props: MovingEntityProps) {
+        constructor(props: MvEntityProps) {
                 super(props);
 
                 this._spd = props.spd;
