@@ -4,13 +4,15 @@
         "files.eol": "\n",
         "editor.tabSize": 8,
         "editor.insertSpaces": true,
-        "editor.detectIndentation": true
+        "editor.detectIndentation": true,
     },
     "[typescript]": {
         "files.eol": "\n",
         "editor.tabSize": 8,
         "editor.insertSpaces": true,
-        "editor.detectIndentation": true
+        "editor.detectIndentation": true,
+        "js/ts.preferences.quoteStyle": "single",
+        "js/ts.preferences.importModuleSpecifierEnding": "js" 
     },
     "[shellscript]": {
         "files.eol": "\n",
