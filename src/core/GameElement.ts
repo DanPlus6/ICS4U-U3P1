@@ -1,6 +1,3 @@
-/** properties for initializing a GameElement */
-export interface GameElementProps {}
-
 /** 
  * A GameElement is any element that is part of the game  
  * This refers to almost everything in the game window, for example: visual ui,  

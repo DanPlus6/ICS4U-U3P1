@@ -3,33 +3,34 @@ import type { Sprite } from "./Sprite.js";
 
 /** contract for neccesary data and methods exposed for a renderable game element */
 export interface Renderable extends GameElement {
-        /** view-layer x coordinate */
+        /** rendered element x coordinate */
         get rx(): number;
-        /** view-layer y coordinate */
+        /** rendered element y coordinate */
         get ry(): number;
 
-        /** view-layer width */
+        /** rendered element width */
         get rw(): number;
-        /** view-layer height */
+        /** rendered element height */
         get rh(): number;
-        /** view-layer/sprite rotation angle in **degrees** */
-        get rt(): number;
+        /** rendered element/sprite rotation angle in **degrees** */
+        get rRot(): number;
 
-        /** view-layer color RGBA red value (0-255) */
+        /** rendered element color RGBA red value (0-255) */
         get rcR(): number;
-        /** view-layer color RGBA green value (0-255) */
+        /** rendered element color RGBA green value (0-255) */
         get rcG(): number;
-        /** view-layer color RGBA blue value (0-255) */
+        /** rendered element color RGBA blue value (0-255) */
         get rcB(): number;
-        /** view-layer RGBA alpha/opacity value (0.0-1.0) */
+        /** rendered element RGBA alpha/opacity value (0.0-1.0) */
         get rcA(): number;
         
         /** render priority (similar to CSS z-index) */
         get rzIdx(): number;
 
         /**
+         * # TODO: Rendering is NOT responsibility of element, pls implement Render method(s) in RenderManager
          * entrypoint method called by `RenderManager` to render the Renderable game element
-         * onto view-layer  
+         * onto rendered element  
          */
-        render(ctx: CanvasRenderingContext2D): void;
+        // render(ctx: CanvasRenderingContext2D): void;
 }

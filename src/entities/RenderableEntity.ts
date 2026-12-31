@@ -1,79 +1,92 @@
-import { Entity } from "./Entity.js";
-import type { Renderable } from "../graphics/Renderable.js";
-import type { Sprite } from "../graphics/Sprite.js";
+import { Entity, type EntityProps } from './Entity.ts';
+import type { Renderable } from '../graphics/Renderable.ts';
+import { RENDER_CONFIG } from '../graphics/RENDER_CONFIG.ts';
+import { SIM_CONFIG } from './SIM_CONFIG.ts';
 
-/** Base class for Entities that can be rendered.*/
+/** RenderableEntity constructor args */
+export interface RenderableEntityProps extends EntityProps {
+        /** rendered element height as fraction of simulation width */
+        rw?: number;
+        /** rendered element width as fraction of simulation height */
+        rh?: number;
+        /** rendered element rotation angle in degrees */
+        rRot?: number;
+
+        /** rendered element RGBA overlay red value (0-255) */
+        rcR?: number;
+        /** rendered element RGBA overlay green value (0-255) */
+        rcG?: number;
+        /** rendered element RGBA overlay blue value (0-255) */
+        rcB?: number;
+        /** rendered element RGBA overlay alpha value (0.0-1.0) */
+        rcA?: number;
+
+        /** rendering priority (layering like CSS z-index) */
+        rzIdx: number
+};
+
+/** 
+ * An Entity that is also rendered onto the render layer and 
+ * visible for the user to see 
+ */
 export abstract class RenderableEntity extends Entity implements Renderable {
+        /** render element x coordinate */
         protected _rx: number;
+        /** render element y coordinate */
         protected _ry: number;
-        private _rxOffset: number;
-        private _ryOffset: number;
-        protected _rt: number;
 
+        /** render layer width */
         protected _rw: number;
+        /** render layer height */
         protected _rh: number;
+        /** rendered element rotation angle */
+        protected _rRot: number;
 
-        protected _zIdx: number;
+        /** rgba overlay red value */
+        protected _rcR: number;
+        /** rgba overlay green value */
+        protected _rcG: number;
+        /** rgba overlay blue value */
+        protected _rcB: number;
+        /** rgba overlay alpha (opacity) value */
+        protected _rcA: number;
 
-        /**
-         * Creates a RenderableEntity.
-         * @param x initial real-space x coordinate.
-         * @param y initial real-space y coordinate.
-         * @param speed movement speed.
-         * @param rw render width as a viewport fraction.
-         * @param rh render height as a viewport fraction.
-         * @param zIdx rendering priority.
-         * @param rx initial view-layer x coordinate.
-         * @param ry initial view-layer y coordinate.
-         */
-        constructor(x: number, y: number, speed: number, rw: number, rh: number, zIdx: number, rx: number = x, ry: number = y) {
-                super(x, y, speed);
+        /** render priority */
+        protected _rzIdx: number;
 
-                this._rx = rx;
-                this._ry = ry;
-                this._rt = 0;
+        constructor(props: RenderableEntityProps) {
+                super(props);
 
-                this._rw = rw;
-                this._rh = rh;
-                this._zIdx = zIdx;
+                this._rw = props.rw ?? props.w ?? SIM_CONFIG.SPATIAL_CELL_WIDTH;
+                this._rh = props.rh ?? props.h ?? SIM_CONFIG.SPATIAL_CELL_HEIGHT;
+                this._rRot = props.rot ?? 0;
 
-                this._rxOffset = rx - x;
-                this._ryOffset = ry - y;
+                this._rcR = props.rcR ?? 255;
+
+                this._rzIdx = Math.min(props.rzIdx, RENDER_CONFIG.ENTITY_DEFAULT_Z_INDEX);
         }
 
-        /** Gets the sprite's horizontal render-layer coordinate. */
-        public get rx(): number { return this._rx; }
-        
-        /** Gets the sprite's vertical render-layer coordinate. */
-        public get ry(): number { return this._ry; }
-        
-        /** Gets the sprite's render width as a viewport fraction. */
-        public get rw(): number { return this._rw; }
+        /** rendered element x coordinate */
+        get rx(): number { return this._rx; }
+        /** rendered element y coordinate */
+        get ry(): number { return this._ry; }
 
-        /** Gets the sprite's render height as a viewport fraction. */
-        public get rh(): number { return this._rh; }
+        /** rendered element width */
+        get rw(): number { return this._rw; }
+        /** rendered element height */
+        get rh(): number { return this._rh; }
+        /** rendered element/sprite rotation angle in **degrees** */
+        get rRot(): number { return this._rRot; }
 
-        /** Gets the sprite's render-layer rotation angle in radians. */
-        public get rt(): number { return this._rt; }
+        /** rendered element color RGBA red value (0-255) */
+        get rcR(): number { return this._rcR; }
+        /** rendered element color  { return this._rcG; }RGBA green value (0-255) */
+        get rcG(): number { return this._rcG; }
+        /** rendered element color RGBA blue value (0-255) */
+        get rcB(): number { return this._rcB; }
+        /** rendered element RGBA alpha/opacity value (0.0-1.0) */
+        get rcA(): number { return this._rcA; }
 
-        /** Gets the rendering priority of the object. */
-        public get zIdx(): number { return this._zIdx; }
-
-        /** Gets whether the Entity should be rendered. */
-        public get visibility(): boolean { return true; }
-
-        /** Gets the sprite representing the Entity's current appearance. */
-        public abstract get sprite(): Sprite;
-
-        /** Synchronizes the render position with the real-space position. */
-        protected syncRenderPosition(): void {
-                this._rx = this.worldX + this._rxOffset;
-                this._ry = this.worldY + this._ryOffset;
-        }
-
-        /** Updates real-space and render-space positions while dragging. */
-        public override drag(x: number, y: number): void {
-                super.drag(x, y);
-                this.syncRenderPosition();
-        }
+        /** render priority (similar to CSS z-index) */
+        get rzIdx(): number { return this._rzIdx; }
 }
