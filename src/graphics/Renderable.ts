@@ -29,7 +29,7 @@ export interface Renderable extends GameElement {
 
         /**
          * # TODO: Rendering is NOT responsibility of element, pls implement Render method(s) in RenderManager
-         * entrypoint method called by `RenderManager` to render the Renderable game element
+         * callback called by `RenderManager` to render the Renderable game element
          * onto rendered element  
          */
         // render(ctx: CanvasRenderingContext2D): void;
