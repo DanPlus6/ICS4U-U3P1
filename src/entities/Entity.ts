@@ -1,6 +1,6 @@
 import { GameElement } from '../core/GameElement.ts';
 import type { Updateable } from '../core/Updateable.ts';
-import { SIM_CONFIG } from './SIM_CONFIG.ts';
+import { SIM_CFG } from './SIM_CFG.ts';
 
 /** Properties for constructing Entity */
 export interface EntityProps {
@@ -48,10 +48,10 @@ export abstract class Entity extends GameElement implements Updateable {
                 this._x = props.x;
                 this._y = props.y;
 
-                this._w = props.w ?? SIM_CONFIG.SPATIAL_CELL_WIDTH;
-                this._h = props.h ?? SIM_CONFIG.SPATIAL_CELL_HEIGHT;
+                this._w = props.w ?? SIM_CFG.SPATIAL_CELL_WIDTH;
+                this._h = props.h ?? SIM_CFG.SPATIAL_CELL_HEIGHT;
         }
 
-        /** per tick entrypoint method for updating game element */
+        /** per tick callback for updating game element */
         abstract update(): void;
 }

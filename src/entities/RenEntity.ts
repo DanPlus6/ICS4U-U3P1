@@ -1,7 +1,7 @@
 import { Entity, type EntityProps } from './Entity.ts';
 import type { Renderable } from '../graphics/Renderable.ts';
-import { RENDER_CONFIG } from '../graphics/RENDER_CONFIG.ts';
-import { SIM_CONFIG } from './SIM_CONFIG.ts';
+import { REN_CFG } from '../graphics/REN_CFG.ts';
+import { SIM_CFG } from './SIM_CFG.ts';
 
 /** RenEntity constructor args */
 export interface RenEntityProps extends EntityProps {
@@ -57,13 +57,13 @@ export abstract class RenEntity extends Entity implements Renderable {
         constructor(props: RenEntityProps) {
                 super(props);
 
-                this._rw = props.rw ?? props.w ?? SIM_CONFIG.SPATIAL_CELL_WIDTH;
-                this._rh = props.rh ?? props.h ?? SIM_CONFIG.SPATIAL_CELL_HEIGHT;
+                this._rw = props.rw ?? props.w ?? SIM_CFG.SPATIAL_CELL_WIDTH;
+                this._rh = props.rh ?? props.h ?? SIM_CFG.SPATIAL_CELL_HEIGHT;
                 this._rRot = props.rot ?? 0;
 
                 this._rcR = props.rcR ?? 255;
 
-                this._rzIdx = Math.min(props.rzIdx, RENDER_CONFIG.ENTITY_DEFAULT_Z_INDEX);
+                this._rzIdx = Math.min(props.rzIdx, REN_CFG.ENTITY_DEFAULT_Z_INDEX);
         }
 
         /** rendered element x coordinate */

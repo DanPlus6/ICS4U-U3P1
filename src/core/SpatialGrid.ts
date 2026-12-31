@@ -6,7 +6,7 @@
 // ============================================
 
 
-import { SIM_CONFIG } from '../entities/SIM_CONFIG.ts';
+import { SIM_CFG } from '../entities/SIM_CFG.ts';
 import type { Entity } from '../entities/Entity.ts';
 
 /** grid to store Entity */
@@ -23,8 +23,8 @@ export function init() {
         let vw = document.documentElement.clientWidth;
         let vh = document.documentElement.clientHeight;
 
-        gcw = Math.floor(SIM_CONFIG.SPATIAL_CELL_WIDTH * vw);
-        gch = Math.floor(SIM_CONFIG.SPATIAL_CELL_HEIGHT * vh);
+        gcw = Math.floor(SIM_CFG.SPATIAL_CELL_WIDTH * vw);
+        gch = Math.floor(SIM_CFG.SPATIAL_CELL_HEIGHT * vh);
 
         grid = new Map<string, Entity[]>();
 

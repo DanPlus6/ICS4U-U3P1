@@ -1,4 +1,4 @@
-export const RENDER_CONFIG = {
+export const REN_CFG = {
         // view-layer
         CANVAS_ID: 'game-canvas',
 

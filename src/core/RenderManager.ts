@@ -3,7 +3,7 @@
 // ==================================
 
 
-import { CONFIG } from "../GLOBAL_CONFIG.ts";
+import { MGR_CFG } from "../MGR_CFG.ts";
 import { type Renderable } from "../graphics/Renderable.ts";
 
 
@@ -35,7 +35,7 @@ let inst = false;
 export function init() {
         if (inst) return;
 
-        cv = document.getElementById(CONFIG.CANVAS_ID) as HTMLCanvasElement;
+        cv = document.getElementById(MGR_CFG.CANVAS_ID) as HTMLCanvasElement;
         ctx = cv.getContext('2d') as CanvasRenderingContext2D;
 
         cvh = cv.clientHeight;

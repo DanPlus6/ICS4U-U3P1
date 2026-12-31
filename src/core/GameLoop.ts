@@ -3,7 +3,7 @@
 // ================================================
 
 
-import { CONFIG } from '../CONFIG.ts';
+import { MGR_CFG } from '../MGR_CFG.ts';
 import type { Updateable } from './Updateable.ts';
 
 
@@ -14,7 +14,7 @@ let intvId: ReturnType<typeof setTimeout>;
 
 /** initialization status of the manager */
 export let inst = false;
-/** initialize the manager */
+/** initialize the GameLoop manager */
 export function init() {
         if (inst) return;
 
@@ -30,7 +30,7 @@ export function start(): void {
 
         intvId = setInterval(
                 () => elems.forEach((u: Updateable) => u.update()),
-                CONFIG.TPS
+                MGR_CFG.TPS
         );
         console.info(`start: started game loop (interval id ${intvId})`);
 }
