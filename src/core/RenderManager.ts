@@ -3,7 +3,7 @@
 // ==================================
 
 
-import { CONFIG } from "../CONFIG.ts";
+import { CONFIG } from "../GLOBAL_CONFIG.ts";
 import { type Renderable } from "../graphics/Renderable.ts";
 
 

@@ -1,8 +1,8 @@
-import { RenderableEntity } from "./RenderableEntity.js";
+import { RenEntity } from "./RenEntity.js";
 import type { Sprite } from "../graphics/Sprite.js";
 
 /** Represents the interaction and visual region of a Campfire's flame. */
-export class Flame extends RenderableEntity {
+export class Flame extends RenEntity {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 15;
 
@@ -12,8 +12,8 @@ export class Flame extends RenderableEntity {
 
         /**
          * Creates a Flame Entity.
-         * @param x initial real-space horizontal coordinate.
-         * @param y initial real-space vertical coordinate.
+         * @param x initial simulation horizontal coordinate.
+         * @param y initial simulation vertical coordinate.
          * @param sprites available flame animation sprites.
          * @param zIdx rendering priority.
          */
@@ -41,8 +41,8 @@ export class Flame extends RenderableEntity {
 
         /**
          * Updates the Flame's position to follow its Campfire.
-         * @param x new real-space horizontal coordinate.
-         * @param y new real-space vertical coordinate.
+         * @param x new simulation horizontal coordinate.
+         * @param y new simulation vertical coordinate.
          */
         public setPosition(x: number, y: number): void {
                 this._x = x;

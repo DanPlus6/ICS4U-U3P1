@@ -3,8 +3,8 @@ import type { Renderable } from '../graphics/Renderable.ts';
 import { RENDER_CONFIG } from '../graphics/RENDER_CONFIG.ts';
 import { SIM_CONFIG } from './SIM_CONFIG.ts';
 
-/** RenderableEntity constructor args */
-export interface RenderableEntityProps extends EntityProps {
+/** RenEntity constructor args */
+export interface RenEntityProps extends EntityProps {
         /** rendered element height as fraction of simulation width */
         rw?: number;
         /** rendered element width as fraction of simulation height */
@@ -29,7 +29,7 @@ export interface RenderableEntityProps extends EntityProps {
  * An Entity that is also rendered onto the render layer and 
  * visible for the user to see 
  */
-export abstract class RenderableEntity extends Entity implements Renderable {
+export abstract class RenEntity extends Entity implements Renderable {
         /** render element x coordinate */
         protected _rx: number;
         /** render element y coordinate */
@@ -54,7 +54,7 @@ export abstract class RenderableEntity extends Entity implements Renderable {
         /** render priority */
         protected _rzIdx: number;
 
-        constructor(props: RenderableEntityProps) {
+        constructor(props: RenEntityProps) {
                 super(props);
 
                 this._rw = props.rw ?? props.w ?? SIM_CONFIG.SPATIAL_CELL_WIDTH;

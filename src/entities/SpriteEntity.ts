@@ -1,13 +1,13 @@
-import { RenderableEntity, type RenderableEntityProps } from "./RenderableEntity";
+import { RenEntity, type RenEntityProps } from "./RenEntity.ts";
 import * as AssetLoader from '../graphics/AssetLoader.ts';
 
-export interface SpriteEntityProps extends RenderableEntityProps {
+export interface SpriteEntityProps extends RenEntityProps {
         /** path to entity sprite asset */
         src: string;
 }
 
-/** a renderable entity with a provided sprite asset as its main rendering element */
-export abstract class SpriteEntity extends RenderableEntity {
+/** a renderable entity with a provided sprite as its main rendering element */
+export abstract class SpriteEntity extends RenEntity {
         private _img: HTMLImageElement;
 
         constructor(props: SpriteEntityProps) {
