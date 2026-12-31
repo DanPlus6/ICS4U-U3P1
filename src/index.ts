@@ -1,10 +1,14 @@
-import { CONFIG as CF } from './CONFIG.ts';
-import { RenderManager } from './core/RenderManager.ts';
-import { InputManager } from './control/InputListener.ts';
+import { CONFIG as CF } from './MGR_CFG.ts';
+import * as GameLoop from './core/GameLoop.ts';
+import * as RenderManager from './core/RenderManager.ts';
+import * as EntityManager from './core/EntityManager.ts';
+import * as SpatialGrid from './core/SpatialGrid.ts';
 
-/** game canvas */
-const rendrMgr = RenderManager.inst(CF.CANVAS_ID);
-
-const IptMgr = InputManager.inst();
-
-
+/** page onload callback; synchronously/orderly initialize the managers */
+function init() {
+        GameLoop.init();
+        EntityManager.init();
+        SpatialGrid.init();
+        RenderManager.init();
+}
+document.addEventListener('DOMContentLoaded', init);
