@@ -1,52 +1,45 @@
 // =====================================================================
-// Loads every asset (at game start), so game is not bottlenecked by assets loadtime while playing
-// This should only be ran once at game setup/startup stage  
+// Loads every asset (at game start), so game is not bottlenecked by assets loadtime while playing;
+// this should only be ran ONCE at game setup/startup stage
+// TODO: implement caching? sure when we have time
 //
-// Refer to FILE_CONVETIONS.md for more information
+// Refer to FILE_CONVETIONS.md for more info
 // Since assets are organized (unstrictly, meaning some low level parents are skipped) based on
-// inheritance, every class is expected to provide a path base for its children
-// Dev should run helper script during build time to dynamically add 
-// which will
+// inheritance, every class is expected to provide a path base for its children.
+// Dev should run helper script during build time to dynamically add assets paths
+// to a list; these will be loaded before game start.
 // =====================================================================
 
-/**
- * Maps each sprite-set name to how many sprites it has (>=1).
- * A single-sprite renderable has count 1; a progressive/multi-sprite one like Steak has count 9. 
- * The counts are defined in the sprite config file.
- */
-export type SpriteManifest = Record<string, number>;
+
+/** lock for whether current loading to prevent repeated attempts */
+let lock: boolean | null;
+
+/** assets by path */
+let assets: Map<string, HTMLElement>;
 
 /** whether asset loader already initialized (does NOT imply all assets finished loading) */
 export let inst = false;
 /** initialize the AssetLoader */
 function init() {
-        sprites = new Map<string, HTMLImageElement[]>();
+        assets = new Map<string, HTMLElement>();
 }
 
-/** lock for whether current loading to prevent repeated attempts */
-let lock: Promise<boolean> | null;
-
-/** every sprite set by name; a single sprite is an array of length 1 */
-let sprites: Map<string, HTMLImageElement[]>;
-
 /** whether every needed asset has been fully loaded */
-export let loaded = false;
-/** Load all sprites */
-export function loadAll(
-        manifest: SpriteManifest, onProgress?: (loaded: number, total: number) => void,
-        root: string = "assets/img", ext: string = "png"
-): Promise<boolean> {
-        if (lock) return lock;
+export let finished = false;
+/** load all sprites from manifest */
+export async function loadAll(): Promise<void> {
+        if (lock) return;
 
-        loading = load(manifest, onProgress, root, ext).then(ok => {
+        finished = await load(manifest, onProgress, root, ext).then(ok => {
                 if (!ok) lock = null; // allow a retry after any failure
                 return ok;
         });
-        return lock;
+
+        return;
 }
 
-/** Performs the actual load for loadAll(). */
-async function load(manifest: SpriteManifest, onProgress: ((loaded: number, total: number) => void) | undefined, root: string, ext: string): Promise<boolean> {
+/** loads an asset actual load for loadAll(). */
+async function load(onProgress: ((loaded: number, total: number) => void) | undefined, root: string, ext: string): Promise<boolean> {
         const jobs: { name: string, i: number, src: string }[] = [];
 
         // validate the whole manifest first so every config mistake is reported at once
