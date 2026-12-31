@@ -5,9 +5,9 @@
 // ===============================================
 
 
-import type { Entity } from "../entities/Entity.js";
-import * as SpatialGrid from "./SpatialGrid.js";
-import * as GameLoop from "./GameLoop.js";
+import type { Entity, EntityProps } from '../entities/Entity.ts';
+import * as SpatialGrid from './SpatialGrid.ts';
+import * as GameLoop from './GameLoop.ts';
 
 
 /** array containing references to active Entity objects */
@@ -35,14 +35,14 @@ type EntityConstructor<T extends Entity, P extends EntityProps> = new (props: P)
  * @returns whether spawning was successful
  */
 export function spawnEntity<T extends Entity, P extends EntityProps>(
-        EntityClass: EntityConstructor<T,P>, prop: EntityProps
+        EntityClass: EntityConstructor<T,P>, props: P
 ): boolean {
         if (!inst) {
                 console.error("EntityManager.spawnEntity: called but manager not init");
                 return false;
         }
 
-        const newE = new EntityClass(prop);
+        const newE = new EntityClass(props);
         active.push(newE);
         if (!SpatialGrid.insert(newE)) {
                 console.error("EntityManager.spawnEntity: fail to insert to SpatialGrid", newE);
@@ -52,6 +52,8 @@ export function spawnEntity<T extends Entity, P extends EntityProps>(
                 console.error("EntityManager.spawnEntity: fail to register to GameLoop", newE);
                 return false;
         }
+
+        return true;
 }
 
 /** removes an Entity */
@@ -76,7 +78,7 @@ export function clearEntities(): void {
                 return;
         }
         
-        SpatialGrid.clearAll();
+        SpatialGrid.removeAll();
         active = [];
         console.info("EntityManager.clearEntities: cleared all entities");
 }

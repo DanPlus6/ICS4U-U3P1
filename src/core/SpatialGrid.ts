@@ -17,7 +17,7 @@ let gcw: number;
 let gch: number;
 
 /** manager initialization state */
-let inst = false;
+export let inst = false;
 /** initialize spatial grid */
 export function init() {
         let vw = document.documentElement.clientWidth;
@@ -76,13 +76,14 @@ function invalCord(n: number | undefined): boolean {
  * @param e Entity to be added to spatial grid
  * @param k cellkey override, this should never be ever passed except by SpatialGrid's own methods
  */
-export function insert(e: Entity, k?: string): void {
+export function insert(e: Entity, k?: string): boolean {
         if (!inst) {
                 console.error("SpatialGrid.insert: called but manager not init");
-                return;
+                return false;
         }
         
         grid.get(k ?? posToKey(e.x, e.y))!.push(e);
+        return true;
 }
 
 /** 
@@ -90,18 +91,48 @@ export function insert(e: Entity, k?: string): void {
  * 
  * @param e entity to be removed
  * @param k cellkey override, this should never be ever passed except by SpatialGrid's own methods
+ * @returns whether successfully found and removed entity
  */
-export function remove(e: Entity, k?: string): void {
+export function remove(e: Entity, k?: string): boolean {
         if (!inst) {
                 console.error("SpatialGrid.insert: called but manager not init");
-                return;
+                return false;
         }
 
         const key: string = k ?? posToKey(e.x, e.y);
         const cell: Entity[] = grid.get(key) ?? [];
 
         for (let i = 0; i < cell.length; ++i) {
-                if (cell[i]!.id == e.id) cell.splice(i, 1);
+                if (cell[i]!.id == e.id) {
+                        cell.splice(i, 1);
+                        return true;
+                }
+        }
+
+        return false;
+}
+
+/** 
+ * remove all contained (referenced) entities in the spatial grid
+ * this is a nuclear method, caution using it
+ * @returns whether removal succeeded
+ */
+export function removeAll(): boolean {
+        if (!inst) {
+                console.error("SpatialGrid.removeAll: called but manager not init");
+                return false;
+        }
+
+        try { 
+                grid.clear();
+                console.info("SpatialGrid.removeAll: cleared all entities from spatial grid");
+
+                return true;
+        } catch (e: unknown) {
+                if (e instanceof Error) console.error(`SpatialGrid.removeAll: failed; ${e.message}`);
+                else console.error("SpatialGrid.removeAll: failed, unknown error");
+
+                return false;
         }
 }
 
