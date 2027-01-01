@@ -10,6 +10,12 @@
     - currently:
         - obj +method: start & end drag, -method: get mouse x,y from InputManager and sync pos
 
+    - DECISION:
+        - SpatialGrid is used to check for collision and also user clicks
+        - new class: ClickManager
+        - when user click, InputManager hears it and sends signal to ClickManager
+        - ClickManager gets clicked Entities from SpatialGrid 
+
 - finalize Nuke
     - make only Nuke can call EntityManager.clear() !?
     - Entity(ies) need cleanup method to be called on removal??
@@ -17,9 +23,15 @@
 
 - implement ID for Entities so SpatialGrid can remove a specific Entity
 
-- set ratios/fractional dimensions
-
 - RenderManager:
     - how to not clear "constant" render elements such as inventory and world frames
     - unified (modular & maintable) method to render all renderable elements; elements should not render self?
-    - 
+
+# NOTE: I am too lazy to update the todo list for EVERY task
+- pls use vscode's search function for "TODO" in full-world & match case mode
+- I will regularly update per-file TODOs, also check top 15 commits for "TODO" message
+- this file will be top-level or major TODO tasks that belong to more than a single file
+
+
+- use Web Workers API?
+    - Make sure game loops (tick update, frame animation update) don't halt the entire script/game and work asynchronously

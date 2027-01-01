@@ -1,92 +1,119 @@
+// ==================================
+// manager for all rendering updates
+// ==================================
+
+
+import { MGR_CFG } from "../MGR_CFG.ts";
 import { type Renderable } from "../graphics/Renderable.ts";
 
-export class RenderManager {
-        /** store singleton instance */
-        static #inst: RenderManager;
-        /** HTML5 canvas element */
-        public readonly cv: HTMLCanvasElement;
-        /** HTML5 canvas 2d rendering context */
-        public readonly ctx: CanvasRenderingContext2D;
-        /** game canvas height */
-        public readonly cvh: number;
-        /** game canvas width */
-        public readonly cvw: number;
-        /**
-         * rendering queue holding references to each active renderable game element
-         *
-         * due to `CanvasRenderingContext2D` not having a
-         */
-        private renderQueue: Renderable[] = [];
 
-        private constructor(canvasId: string) {
-                this.cv = document.getElementById(canvasId) as HTMLCanvasElement;
-                this.ctx = this.cv.getContext('2d') as CanvasRenderingContext2D;
+/** HTML5 canvas element */
+export let cv: HTMLCanvasElement;
+/** HTML5 canvas 2d rendering context */
+export let ctx: CanvasRenderingContext2D;
+/** game canvas height */
+export let cvh: number;
+/** game canvas width */
+export let cvw: number;
 
-                this.cvh = this.cv.clientHeight;
-                this.cvw = this.cv.clientWidth;
-        }
+/** rendering queue containing references to active renderable game elements */
+let queue: Renderable[];
+/** whether queue was updated; this is to avoid re-sorting queue each frame */
+let queueUpdated = false;
 
-        /**
-         * get "THE" instance of RenderManager singleton
-         */
-        public static inst(canvasId?: string): RenderManager {
-                if (!RenderManager.#inst && canvasId && canvasId.trim()) {
-                        RenderManager.#inst = new RenderManager(canvasId);
+/** timestamp of last frame update for calculating time between each frame */
+let lastT: DOMHighResTimeStamp = 0;
+/** time between each frame based on client FPS */
+let deltaT: DOMHighResTimeStamp = 0;
+/** callstack id of current animation frame function */
+let loopId: number;
+
+/** whether manager was initialized */
+let inst = false;
+
+/** intiialize the RenderManager */
+export function init() {
+        if (inst) return;
+
+        cv = document.getElementById(MGR_CFG.CANVAS_ID) as HTMLCanvasElement;
+        ctx = cv.getContext('2d') as CanvasRenderingContext2D;
+
+        cvh = cv.clientHeight;
+        cvw = cv.clientWidth;
+
+        queue = new Array<Renderable>();
+
+        inst = true;
+}
+
+/** 
+ * add a renderable element to the view-layer
+ * @param e renderable element to register
+ */
+export function register(el: Renderable): void {
+        queue.push(el);
+        queueUpdated = true;
+}
+
+/** 
+ * removes a renderable element from the view-layer
+ * @param el renderable element to remove
+ * @returns whether element was found (and removed)
+ */
+export function remove(el: Renderable): boolean {
+        for (let i = 0; i < queue.length; ++i) {
+                if (queue[i]!.id == el.id) {
+                        queue.splice(i, 1);
+                        return true;
                 }
-                return RenderManager.#inst;
-        }
-        
-
-        /** timestamp of last frame update as reference for calculation time between each frame */
-        private lastUpdateTime: DOMHighResTimeStamp = 0;
-        /** delta time; time between each frame based on current client FPS */
-        private dT: DOMHighResTimeStamp = 0;
-
-        /** update time data based on client FPS */
-        private updateTime(curTime: DOMHighResTimeStamp): void {
-                this.dT = (curTime - this.lastUpdateTime);
-                this.lastUpdateTime = curTime;
         }
 
-        /** private callback to re-render everything per frame */
-        private renderFrame(): void {
-                this.renderQueue.sort((a, b) => a.zIdx - b.zIdx);
-                this.renderQueue.forEach(gmElem => {
-                        if (!gmElem.visibility) return;
-                        gmElem.render();
-                });
+        return false;
+}
 
+/** 
+ * update time data based on client FPS
+ * @param t current time
+ */
+function updateTime(t: DOMHighResTimeStamp): void {
+        deltaT = (t - lastT);
+        lastT = t;
+}
+
+/** clears the entire game canvas */
+function clearCv(): void {
+        if (!inst) {
+                console.error("RenderManager.clear: called before RenderManager initialization");
+                return;
         }
+        ctx.clearRect(0, 0, cvw, cvh);
+}
 
-        /**
-         * clears the entire Canvas
-         * TODO: fully integrate with present system
-         * TODO: how to not clear constant ui such as inventory and world frames
-         */
-        public clear(): void {
-                if(this.ctx == null){
-                        console.error("Canvas context unavailable.");
-                        return;
-                }
-                this.ctx.clearRect(0, 0, this.element.width, this.element.height);
+// # TODO:
+// - fix render responsibility; objects should not draw themselves
+// - update time each frmae
+// - figure out how to update according to the frame while taking into account tick updates
+/** processes updates for renderable elements for a singular frame */
+function processFrame(): void {
+        if (!inst) {
+                console.error("RenderManager.renderFrame: called before RenderManager initialization");
+                return;
         }
+        clearCv();
 
-        /**
-         * Draws a Renderable object onto the Canvas
-         * @param r the object to render
-         * 
-         * # TODO: fully merge with current system
-         */
-        public draw(r: Renderable): void {
+        if (queueUpdated) queue.sort((a,b) => a.rzIdx - b.rzIdx);
+        for (const el of queue) el.render(ctx);
+        queueUpdated = false;
+}
 
-                if(this.ctx == null){
-                        console.error("Canvas context unavailable");
-                        return;
-                }
+/** 
+ * recursively runs render loop, rendering each frame
+ * @param t current time
+ */
+export function renderFrame(t: DOMHighResTimeStamp): void {
+        processFrame();
 
-
-                data.sprite.draw(this.ctx, data.screenX, data.screenY);
-        }
-
-        
+        loopId = requestAnimationFrame(
+                (t: DOMHighResTimeStamp) => renderFrame(t)
+        );
 }

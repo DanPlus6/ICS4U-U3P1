@@ -1,9 +1,10 @@
-import { Block } from "./Block.js";
-import { addEntity } from "../core/Registry.js";
-import { SmokeParticle } from "./SmokeParticle.js";
-import { CONFIG } from "../CONFIG.js";
+// TODO: finish Campfire
 
-export type CampfireArgs = {
+import { Block, type BlockProps } from './Block.ts';
+import { addEntity } from '../core/Registry.ts';
+import { SmokeParticle } from './SmokeParticle.ts';
+
+export interface CampfireProps extends BlockProps {
 	x: number;
 	y: number;
 	speed: number;
@@ -28,9 +29,8 @@ export class Campfire extends Block {
 
 
         /** Creates an unlit Campfire. */
-        constructor({x, y, speed, inactiveImage, flameImages }: CampfireArgs){
-
-                super(x,y, Infinity, speed, Campfire.RENDER_WIDTH, Campfire.RENDER_HEIGHT, Campfire.Z_IDX);
+        constructor(props: CampfireProps){
+                super(props);
 
                 this.emitTimer = 0;
                 this.animTimer = 0;
@@ -96,12 +96,12 @@ export class Campfire extends Block {
          * @param o the object Campfire interacts with.
          */
         public override interact(o: object): void {
-                if ("canIgniteCampfire" in o && o.canIgniteCampfire == true) {
+                if ('canIgniteCampfire' in o && o.canIgniteCampfire == true) {
                         this.ignite();
                         return;
                 }
 
-                if ("canExtinguishCampfire" in o && o.canExtinguishCampfire == true) this.extinguish();
+                if ('canExtinguishCampfire' in o && o.canExtinguishCampfire == true) this.extinguish();
         }
 
 	/** Advances the flame animation. */

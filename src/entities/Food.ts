@@ -1,5 +1,5 @@
-import { RenderableEntity } from "./RenderableEntity.js";
+import { RenEntity } from "./RenEntity.ts";
 
-export abstract class Food extends RenderableEntity {
+export abstract class Food extends RenEntity {
 
 }

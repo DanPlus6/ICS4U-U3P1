@@ -1,5 +1,8 @@
-/** type for any object that is updateable *(per tick)* */
+/** any game element that updates or changes in some way */
 export interface Updateable {
-    /** entrypoint method for GameLoop to update the state of a the game element */
-    update(): void;
+        /** per tick callback for updating game element */
+        update(): void;
+
+        /** unique game element ID */
+        get id(): string;
 }

@@ -1,33 +1,30 @@
-import { Item } from "./Item.js";
+import { Item, type ItemProps } from './Item.ts';
+import type { RenEntity, RenEntityProps } from '../entities/RenEntity.ts';
+import * as EntityManager from '../core/EntityManager';
 
-/** The class for all items that spawn objects */
-export abstract class SpawnItem extends Item{
-        /**
-         * Creates the SpawnItem
-         * @param x The x coordinate
-         * @param y The y coordinate
-         * @param width The width of the "view" Item
-         * @param height The height of the "view" Item
-         * @param rotAngle The rotation angle of the "view" Item
-         * @param r The RGBA Red value
-         * @param g The RGBA Green value
-         * @param b The RGBA Blue value
-         * @param a The RGBA Transparency value
-         * @param src The src of the image
-         * @param zIdx The rendering priority
-         * 
-         */
-        constructor(x: number, y: number, width: number, height: number, rotAngle: number = 0, r: number, g: number, b: number, a: number, src: string, zIdx: number = 30){
-                super(x, y, width, height, rotAngle, r, g, b, a, src, zIdx);
-                this.ogX = x;
-                this.ogY = y;
+/** properties for constructing SpawnItem object */
+export interface SpawnItemProps extends ItemProps {
+        // nothing here for now; kept for consistency and future uses
+}
+
+/** an Item specifically used to spawn entities onto the simulation layer */
+export abstract class SpawnItem<T extends RenEntity, P extends RenEntityProps> extends Item {
+        /** spawning entity type */
+        protected abstract spawnType: T;
+        /** spawning entity boilerplate properties */
+        protected abstract spawnProps: P;
+
+        constructor(props: SpawnItemProps) {
+                super(props);
         }
-        /** Updates when the item is dropped */
-        public drop(){
-                this.spawn();    
-                super.release();
-                this.dragging = false;
+
+        /** spawn the designated/corresponding entity to the item */
+        protected spawn(): void {
+                this.spawnProps.x = this._rx;
+                this.spawnProps.y = this._ry;
+
+                EntityManager.spawnEntity(
+                        this.spawnType.constructor(), this.spawnProps
+                );
         }
-        /** Spawns the Object */
-        abstract spawn(): void;
 }
