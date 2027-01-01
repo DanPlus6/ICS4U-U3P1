@@ -1,6 +1,6 @@
-import { RenderableElement } from "./RenderableElement";
+import { RenElement } from "./RenElement";
 
-export class Sprite extends RenderableElement {
+export class Sprite extends RenElement {
         /** image sprite */
         protected _img: HTMLImageElement;
 

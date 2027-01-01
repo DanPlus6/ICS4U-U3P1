@@ -1,4 +1,4 @@
-import { RenderableElement, type RenElemProps } from '../graphics/RenderableElement.ts';
+import { RenElement, type RenElemProps } from '../graphics/RenElement.ts';
 import type { Updateable } from '../core/Updateable.ts';
 import type { Draggable } from '../control/Draggable.ts';
 import { mouseX, mouseY } from '../control/InputManager.ts';
@@ -16,7 +16,7 @@ export interface ItemProps extends RenElemProps {
  * for various usages, including spawning entities, placing blocks, or interacting
  * with certain blocks, entities or the simulation world itself using tools
  */
-export abstract class Item extends RenderableElement implements Draggable {
+export abstract class Item extends RenElement implements Draggable {
         /** initial x coord while in inventory */
         protected _ogX: number;
         /** initial y coord while in inventory */

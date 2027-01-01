@@ -1,10 +1,37 @@
-import { GameElement } from '../core/GameElement.ts';
-import type { Renderable, RenProps } from './Renderable.ts';
+import { GameElement, type GameElProps } from '../core/GameElement.ts';
+import type { Renderable } from './Renderable.ts';
 import { SIM_CFG } from '../entities/SIM_CFG.ts';
 import { REN_CFG } from './REN_CFG.ts';
 
+/** construction RenElement construction properties */
+export interface RenProps extends GameElProps {
+        /** rendered element initial x coordinate */
+        rx: number;
+        /** rendered element initial y coordinate */
+        ry: number;
+
+        /** rendered element height as fraction of simulation width */
+        rw?: number;
+        /** rendered element width as fraction of simulation height */
+        rh?: number;
+        /** rendered element rotation angle in degrees */
+        rRot?: number;
+
+        /** rendered element RGBA overlay red value (0-255) */
+        rcR?: number;
+        /** rendered element RGBA overlay green value (0-255) */
+        rcG?: number;
+        /** rendered element RGBA overlay blue value (0-255) */
+        rcB?: number;
+        /** rendered element RGBA overlay alpha value (0.0-1.0) */
+        rcA?: number;
+
+        /** rendering priority (layering like CSS z-index) */
+        rzIdx: number
+};
+
 /** a renderable game element existing only on the render layer  */
-export abstract class RenderableElement extends GameElement implements Renderable {
+export abstract class RenElement extends GameElement implements Renderable {
         /** view-layer x coordinate */
         protected _rx: number;
         /** view-layer y coordinate */
