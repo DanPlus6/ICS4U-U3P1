@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "1---interfaces",
+      "name": "ics4u1-u3p1",
       "dependencies": {
         "@types/node": "^26.6.12",
       },
