@@ -1,16 +1,16 @@
 import { Entity, type EntityProps } from './Entity.ts';
-import type { Renderable, RenProps } from '../graphics/Renderable.ts';
+import type { Renderable, RenElemProps } from '../graphics/Renderable.ts';
 import { REN_CFG } from '../graphics/REN_CFG.ts';
 import { SIM_CFG } from './SIM_CFG.ts';
 
 /** RenEntity constructor args */
-export interface RenEntityProps extends EntityProps, RenProps {
+export interface RenEntityProps extends EntityProps, RenElemProps {
         // nothing here for now, kept for consistency and future usage
         // NOTE regarding double inheritance of an interface: although it looks horrible
         // and is definitely an unclean solution to resolve the diamond problem of a game element
         // being both a renderable element and also a simulated element:
         // it is at least 1. not double inheritance for a class and
-        // 2. I feel it'd still be more clean than doing `type RenEntityProps = EntityProps & RenProps`
+        // 2. I feel it'd still be more clean than doing `type RenEntityProps = EntityProps & RenElemProps`
 };
 
 /** 

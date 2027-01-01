@@ -3,14 +3,14 @@
 // TODO: complete Campfire (and Flame)
 
 import { RenEntity } from './RenEntity.ts';
-import type { Sprite } from '../graphics/Sprite.ts';
+import type { SpriteElement } from '../graphics/SpriteElement.ts';
 
 /** Represents the interaction and visual region of a Campfire's flame. */
 export class Flame extends RenEntity {
         private static readonly RENDER_WIDTH: number = 1 / 20;
         private static readonly RENDER_HEIGHT: number = 1 / 15;
 
-        private readonly sprites: [Sprite, ...Sprite[]];
+        private readonly sprites: [SpriteElement, ...SpriteElement[]];
         private frame: number;
         private lit: boolean;
 
@@ -21,7 +21,7 @@ export class Flame extends RenEntity {
          * @param sprites available flame animation sprites.
          * @param zIdx rendering priority.
          */
-        constructor(x: number, y: number, sprites: [Sprite, ...Sprite[]], zIdx: number) {
+        constructor(x: number, y: number, sprites: [SpriteElement, ...SpriteElement[]], zIdx: number) {
                 super(x, y, 0, Flame.RENDER_WIDTH, Flame.RENDER_HEIGHT, zIdx);
 
                 this.sprites = [sprites[0], ...sprites.slice(1)];
@@ -30,7 +30,7 @@ export class Flame extends RenEntity {
         }
 
         /** Gets the sprite for the current animation frame. */
-        public override get sprite(): Sprite { return this.sprites[this.frame] ?? this.sprites[0]; }
+        public override get sprite(): SpriteElement { return this.sprites[this.frame] ?? this.sprites[0]; }
 
         /** Gets the visibility state of the Flame. */
         public override get visibility(): boolean { return this.lit; }

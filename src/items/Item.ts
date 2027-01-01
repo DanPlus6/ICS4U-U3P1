@@ -1,5 +1,4 @@
 import { RenElement, type RenElemProps } from '../graphics/RenElement.ts';
-import type { Updateable } from '../core/Updateable.ts';
 import type { Draggable } from '../control/Draggable.ts';
 import { mouseX, mouseY } from '../control/InputManager.ts';
 

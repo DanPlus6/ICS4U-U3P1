@@ -4,7 +4,7 @@ import { SIM_CFG } from '../entities/SIM_CFG.ts';
 import { REN_CFG } from './REN_CFG.ts';
 
 /** construction RenElement construction properties */
-export interface RenProps extends GameElProps {
+export interface RenElemProps extends GameElProps {
         /** rendered element initial x coordinate */
         rx: number;
         /** rendered element initial y coordinate */
@@ -67,7 +67,7 @@ export abstract class RenElement extends GameElement implements Renderable {
         public get rcA(): number { return this._rcA; }
         public get rzIdx(): number { return this._rzIdx; }
 
-        constructor(props: RenProps) {
+        constructor(props: RenElemProps) {
                 super();
 
                 // NOTE: should able ignore rx,ry as they should equal x,y at least during initial spawning
