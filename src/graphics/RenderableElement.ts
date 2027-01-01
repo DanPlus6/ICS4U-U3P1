@@ -1,6 +1,10 @@
-import type { Renderable } from "./Renderable.ts";
+import { GameElement } from '../core/GameElement.ts';
+import type { Renderable, RenProps } from './Renderable.ts';
+import { SIM_CFG } from '../entities/SIM_CFG.ts';
+import { REN_CFG } from './REN_CFG.ts';
 
-export abstract class RenderableElement implements Renderable {
+/** a renderable game element existing only on the render layer  */
+export abstract class RenderableElement extends GameElement implements Renderable {
         /** view-layer x coordinate */
         protected _rx: number;
         /** view-layer y coordinate */
@@ -11,7 +15,7 @@ export abstract class RenderableElement implements Renderable {
         /** view-layer x coordinate */
         protected _rh: number;
         /** view-layer rotational angle in **degrees** */
-        protected _rt: number;
+        protected _rRot: number;
         
         /** view-layer color RGBA red value (0-255) */
         protected _rcR: number;
@@ -29,45 +33,29 @@ export abstract class RenderableElement implements Renderable {
         public get ry(): number { return this._ry; }
         public get rw(): number { return this._rw; }
         public get rh(): number { return this._rh; }
-        public get rt(): number { return this._rt; }
+        public get rRot(): number { return this._rRot; }
         public get rcR(): number { return this._rcR; }
         public get rcG(): number { return this._rcG; }
         public get rcB(): number { return this._rcB; }
         public get rcA(): number { return this._rcA; }
         public get rzIdx(): number { return this._rzIdx; }
 
-        /**
-         * a low-level renderable game element existing only on the view-layer  
-         * @param x view-layer x coordinate
-         * @param y view-layer y coordinate
-         * @param w view-layer width
-         * @param h view-layer height
-         * @param r view-layer rotational angle
-         * @param R view-layer color RGBA red value [0,255] (default 255)
-         * @param G view-layer color RGBA green value [0,255] (default 255)
-         * @param B view-layer color RGBA blue value [0,255] (default 255)
-         * @param A view-layer RGBA alpha/opacity value [0.0,1.0] (default 1.0)
-         * @param z rendering priority (default 5)
-         */
-        constructor(
-                x: number, y: number, w: number, h: number, r: number = 0, 
-                R: number = 255, G: number = 255, B: number = 255, A: number = 1,
-                zIdx: number = 5
-        ) {
-                this._rx = x;
-                this._ry = y;
-                
-                this._rw = w;
-                this._rh = h;
-                this._rt = r;
-                
-                this._rcR = R;
-                this._rcG = G;
-                this._rcB = B;
-                this._rcA = A;
+        constructor(props: RenProps) {
+                super();
 
-                this._rzIdx = zIdx;
+                // NOTE: should able ignore rx,ry as they should equal x,y at least during initial spawning
+                this._rx = props.rx;
+                this._ry = props.ry;
+
+                this._rw = props.rw ?? SIM_CFG.SPATIAL_CELL_WIDTH;
+                this._rh = props.rh ?? SIM_CFG.SPATIAL_CELL_HEIGHT;
+                this._rRot = props.rRot ?? 0;
+
+                this._rcR = props.rcR ?? 255;
+                this._rcG = props.rcG ?? 255;
+                this._rcB = props.rcB ?? 255;
+                this._rcA = props.rcA ?? 1;
+
+                this._rzIdx = Math.min(props.rzIdx, REN_CFG.ENTITY_DEFAULT_Z_INDEX);
         }
-
-        public abstract render(ctx: CanvasRenderingContext2D): void;
 }

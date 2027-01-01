@@ -1,70 +1,84 @@
-import { Entity } from "../entities/Entity.js";
-import { SpatialGrid } from "./SpatialGrid.js";
+// ===============================================
+// class for managing all Entity objects; delegates spawning and removal requests to involved managers (e.g SpatialGrid)
+// note: it would be more optimized to use a script over a class, even though it involves manually checking initialization
+// note: don't lazy load, exposing readonly initialization status is enough; pls init all managers in index.ts
+// ===============================================
 
-// class (could be singleton) for managing entity pooling (spawning entities, sending dead to limbo, reusing dead)
-export class EntityManager{
-        private static _instance: EntityManager;
 
-        /** The current entity count */
-        private entCount: number = 0;
-        /** All active entities */
-        private _active: Entity[] = [];
-        /** The Spatial Grid, where all active objects are held */
-        private grid: SpatialGrid = SpatialGrid.inst;
+import type { Entity, EntityProps } from '../entities/Entity.ts';
+import * as SpatialGrid from './SpatialGrid.ts';
+import * as GameLoop from './GameLoop.ts';
 
-        /**
-         * Creates the EntityManager
-         */
-        private constructor(){
-                console.log(`Instance created for EntityManager`);
+
+/** array containing references to active Entity objects */
+let active: Entity[];
+
+/** whether the manager has been initialized */
+export let inst = false;
+/** intializes the EntityManager */
+export function init() {
+        if (inst) return;
+
+        active = new Array<Entity>();
+        if (SpatialGrid.inst && GameLoop.inst) {
+                inst = true;
+                console.info("EntityManager.init: initialized EntityManager");
+        }
+}
+
+/** generic constructor type */
+type EntityConstructor<T extends Entity, P extends EntityProps> = new (props: P) => T;
+
+/** 
+ * generic function to spawn Entity in the Spatial Grid 
+ * @param prop properties of Entity
+ * @returns whether spawning was successful
+ */
+export function spawnEntity<T extends Entity, P extends EntityProps>(
+        EntityClass: EntityConstructor<T,P>, props: P
+): boolean {
+        if (!inst) {
+                console.error("EntityManager.spawnEntity: called but manager not init");
+                return false;
         }
 
-        public static get instance(): EntityManager{
-                if (!EntityManager._instance){
-                        EntityManager._instance = new EntityManager();
+        const newE = new EntityClass(props);
+        active.push(newE);
+        if (!SpatialGrid.insert(newE)) {
+                console.error("EntityManager.spawnEntity: fail to insert to SpatialGrid", newE);
+                return false;
+        } 
+        if (!GameLoop.register(newE)) {
+                console.error("EntityManager.spawnEntity: fail to register to GameLoop", newE);
+                return false;
+        }
+
+        return true;
+}
+
+/** removes an Entity */
+export function removeEntity(e: Entity): void {
+        if (!inst) {
+                console.error("EntityManager.removeEntity: called but manager not init");
+                return;
+        }
+
+        for (let i = 0; i < active.length; i++) {
+                if (e.id == active[i]!.id) {
+                        SpatialGrid.remove(e);
+                        active.splice(i, 1);
                 }
-                return EntityManager._instance;
         }
+}
 
-        /** Gets all active Entities */
-        public get active(): Entity[]{
-                return this._active;
+/** clear all active Entities */
+export function clearEntities(): void {
+        if (!inst) {
+                console.error("EntityManager.clearEntities: called but manager not init");
+                return;
         }
-        /**
-         * Spawns an entity in the Spatial Grid
-         * @param e The entity that is being spawned
-         * @param grid The Spatial Grid for the Entity to be spawned in
-        */
-        public spawnEntity(e: Entity): void{
-                this._active.push(e);
-                this.grid.insert(e);
-                this.entCount++;
-        }
-        /**
-         * Removes an Entity in the Spatial Grid
-         * @param e The Entity being removed
-         * @param grid The Spatial Grid where the Entity is removed
-         * @returns when the Entity is removed
-         */
-        public remove(e: Entity): void{
-                for (let i = 0; i < this._active.length; i++){
-                        if (e == this._active[i]){
-                                this.grid.remove(e);
-                                this._active.splice(i, 1);
-                                this.entCount--;
-                                return;
-                        }
-                }
-        }
-        /**
-         * Removes all Entities in the Spatial Grid
-         * @param grid The Spatial Grid where everything is being removed
-         */
-        public clear(): void{
-                for (let i = this.active.length - 1; i >= 0; i--){
-                        this.grid.remove(this.active[i]!);
-                        this.active.pop();
-                        this.entCount--;
-                }
-        }
+        
+        SpatialGrid.removeAll();
+        active = [];
+        console.info("EntityManager.clearEntities: cleared all entities");
 }

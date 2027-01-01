@@ -1,5 +1,5 @@
 {
-    "name": "1---interfaces",
+    "name": "ics4u1-u3p1",
     "module": "index.ts",
     "type": "module",
     "private": true,
@@ -15,7 +15,6 @@
         "typescript": "^7.0.2"
     },
     "dependencies": {
-        "@types/node": "^26.6.11",
-        "gl-matrix": "^3.4.4"
+        "@types/node": "^26.6.12"
     }
 }
