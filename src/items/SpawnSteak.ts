@@ -1,17 +1,34 @@
-import { SpawnItem } from "./SpawnItem.js";
-import type { SpawnArgs } from "./SpawnArgs.js";
-import { Steak, type CookingImages } from "../entities/Steak.js";
-import { addEntity } from "../core/Registry.js";
-import { AssetLoader } from "../graphics/AssetLoader.js";
+import { SpawnItem, type SpawnItemProps } from './SpawnItem.ts';
+import { Steak, type SteakProps } from '../entities/Steak.ts';
+import { addEntity } from '../core/Registry.ts';
+import { mouseToSim } from '../control/MouseToSim.ts';
+import * as AssetLoader from '../graphics/AssetLoader.ts';
+import { REN_CFG } from '../graphics/REN_CFG.ts';
 
-export class SpawnSteak extends SpawnItem{
-        constructor({ x, y, width, height, rotAngle, r, g, b, a, src, zIdx }: SpawnArgs) {
-                super(x, y, width, height, rotAngle, r, g, b, a, src, zIdx);
+/** Inventory item that places a Steak where it is dropped. */
+export class SpawnSteak extends SpawnItem<Steak, SteakProps>{
+        // required by SpawnItem; unused because spawn() is overridden
+        protected spawnType!: Steak;
+        protected spawnProps!: SteakProps;
+
+        constructor(props: SpawnItemProps) {
+                super(props);
         }
 
-        /** Places a Steak where the item was dropped. */
-        public spawn(): void {
-                const images = AssetLoader.inst().get("steak") as CookingImages;
-                addEntity(new Steak({x: this.rx, y: this.ry, speed: 0, images, zIdx: 5}));
+        public override stopDrag(): void {
+                this.spawn();
+                super.stopDrag();
+        }
+
+        protected override spawn(): void {
+                const m = mouseToSim();
+                if (!m) return;
+
+                addEntity(Steak, {
+                        x: m.x, y: m.y, rx: m.x, ry: m.y,
+                        w: 1 / 20, h: 1 / 10,
+                        rzIdx: REN_CFG.FOOD_Z_INDEX,
+                        images: AssetLoader.getAsset('food/Steak')
+                });
         }
 }
