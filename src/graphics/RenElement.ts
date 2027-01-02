@@ -83,6 +83,6 @@ export abstract class RenElement extends GameElement implements Renderable {
                 this._rcB = props.rcB ?? 255;
                 this._rcA = props.rcA ?? 1;
 
-                this._rzIdx = Math.min(props.rzIdx, REN_CFG.ENTITY_DEFAULT_Z_INDEX);
+                this._rzIdx = Math.min(props.rzIdx, REN_CFG.ENTITY_DEFAULT_Z_IDX);
         }
 }

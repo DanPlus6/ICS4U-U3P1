@@ -7,10 +7,10 @@ export const REN_CFG = {
         ASSET_LOAD_MAX_RETRIES: 5,
         IMG_ASSET_EXTENSIONS: [ ".png", ".svg", ".webp" ],
         IMG_ASSET_PREFIX: "img_",
-        AUDIO_ASSET_EXTENSIONS: [ ".wav", ".mp3", ".ogg", ".flac" ],
-        AUDIO_ASSET_PREFIX: "aud_",
-        VIDEO_ASSET_EXTENSIONS: [ ".mp4", ".mkv", ".webm" ],
-        VIDEO_ASSET_PREFIX: "vid_",
+        AUD_ASSET_EXTENSIONS: [ ".wav", ".mp3", ".ogg", ".flac" ],
+        AUD_ASSET_PREFIX: "aud_",
+        VID_ASSET_EXTENSIONS: [ ".mp4", ".mkv", ".webm" ],
+        VID_ASSET_PREFIX: "vid_",
 
         // render layering/z-index config
         TOGGLEABLE_UI_Z_IDX: 100,

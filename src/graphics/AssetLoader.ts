@@ -11,38 +11,74 @@
 // =====================================================================
 
 
-/** track whether currently loading to prevent repeated attempts */
-let loadingLock: boolean | null;
+import { ASSET_PATHS } from './ASSET_PATHS';
+import { REN_CFG as CFG, REN_CFG } from './REN_CFG';
 
-/** assets by path */
-let assets: Map<string, HTMLElement>;
+/** type for sprite assets */
+export type Sprite = HTMLImageElement | SVGImageElement | ImageBitmap |
+        HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | VideoFrame;
+/** type for audio assets */
+export type Audio = HTMLAudioElement;
+/** type for video assets */
+export type Video = HTMLVideoElement;
+/** umbrella type for all asset types */
+export type Asset = Sprite | Audio | Video;
 
-/** whether asset loader already initialized AND all assets __finished loading__ */
-export let inst = false;
-/** initialize the AssetLoader */
-function init() {
-        if (inst) return;
+/** store loaded assets, mapped by path */
+let assets: Map<string, Asset>;
 
-        assets = new Map<string, HTMLElement>();
-        loadAll();
-}
+/** asset loader initialization state (all assets loaded) */
+export let loaded = false;
+/** get asset loading progress as decimal (0.0-1.0) */
+export function progress(): number { return numLoaded / ASSET_PATHS.length };
+/** number of assets finished loading */
+let numLoaded = 0;
 
-/** load all sprites from manifest */
+/** preload all assets */
 export async function loadAll(): Promise<void> {
-        if (lock) return;
+        if (loaded) return;
 
-        finished = await load().then(ok => {
-                if (!ok) lock = null; // allow a retry after any failure
-                return ok;
-        });
+        assets = new Map<string, Asset>();
 
-        return;
+        let tasks = new Array<Promise<void>>();
+        ASSET_PATHS.forEach((p) => tasks.push(loadAsset(p)));
+
+        await Promise.all(tasks).then(() => loaded = true);
 }
 
-/** loads an asset actual load for loadAll(). */
-async function load(onProgress: ((loaded: number, total: number) => void) | undefined, root: string, ext: string): Promise<boolean> {
-        const jobs: { name: string, i: number, src: string }[] = [];
+/**
+ * Get a sprite asset by id
+ * @param id asset id; this is the path to the asset
+ * @returns requested sprite
+ */
+export function getAsset(p: string): Asset {
+        if (!loaded) console.warn(
+                `AssetLoader.get(): called but total asset preloading unfinished`
+                + `, attempting to continue as the requested specific asset may be loaded`
+        );
+        
+        const res: Asset = assets.get(id) ?? {} as typeof assetType(id);
 
+        return res;
+}
+
+type TypeofAsset<T extends 'sprite', 'audio', 'video'>(p: string): T {
+        if (
+                p.startsWith(REN_CFG.IMG_ASSET_PREFIX) 
+                || REN_CFG.IMG_ASSET_EXTENSIONS.some((e) => p.endsWith(e))
+        ) {
+                return ;
+        }
+}
+
+async function loadAsset(): Promise<Asset> | Promise<null> {
+
+}
+
+
+
+/** loads sprite asset by path */
+async function loadImg(path: string): Promise<Asset> {
         // validate the whole manifest first so every config mistake is reported at once
         let valid = true;
         for (const [name, count] of Object.entries(manifest)) {
@@ -83,25 +119,4 @@ async function load(onProgress: ((loaded: number, total: number) => void) | unde
         sprites = staged;
         lock = false;
         return true;
-}
-
-/**
- * Gets a sprite set. A single-sprite set is an array of length 1.
- * @param key path stem of 
- * @returns the sprites in index order.return
- */
-export function getAsset(key: string): HTMLImageElement[] {
-        if (!inst) {
-                console.error(`AssetLoader.get: assets are not loaded yet. Await loadAll() before starting the game.`);
-                return [new Image()];
-        }
-
-        const set: HTMLImageElement[] | undefined = sprites.get();
-
-        if (!set) {
-                console.error(`AssetLoader.get(): unknown sprite set "${}". Is it in the sprite manifest?`);
-                return [new Image()];
-        }
-
-        return set;
 }

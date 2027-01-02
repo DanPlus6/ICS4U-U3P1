@@ -1,12 +1,11 @@
+import type { Sprite } from "./AssetLoader";
 import { RenElement, type RenElemProps } from "./RenElement";
 
+/** properties for SpriteElement object construction */
 export interface SpriteProps extends RenElemProps {
         /** path to sprite asset */
         src: string;
 }
-
-export type Sprite = HTMLImageElement | SVGImageElement | ImageBitmap |
-        HTMLCanvasElement | OffscreenCanvas | HTMLVideoElement | VideoFrame;
 
 /** a renderable element that's mainly represented by a sprite */
 export class SpriteElement extends RenElement {
