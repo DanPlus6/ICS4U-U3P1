@@ -1,7 +1,8 @@
+import type { Renderable } from '../graphics/Renderable.ts';
 import { Entity, type EntityProps } from './Entity.ts';
-import type { Renderable, RenElemProps } from '../graphics/Renderable.ts';
-import { REN_CFG } from '../graphics/REN_CFG.ts';
+import type { RenElemProps } from '../graphics/RenElement.ts';
 import { SIM_CFG } from './SIM_CFG.ts';
+import { REN_CFG } from '../graphics/REN_CFG.ts';
 
 /** RenEntity constructor args */
 export interface RenEntityProps extends EntityProps, RenElemProps {
