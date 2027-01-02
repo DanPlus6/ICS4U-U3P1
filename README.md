@@ -641,7 +641,7 @@ The project follows these design principles:
         * Steak  
 * **Rendering Layer:**  
   * \**Renderable*  
-  * RenderableElement  
+  * RenElement  
     * Sprite  
       * Item  
         * SpawnItem  

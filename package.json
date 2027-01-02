@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "typecheck": "bun check",
-        "build": "bunx tsc",
+        "build": "bash build.sh",
         "live": "bunx live-server"
     },
     "devDependencies": {

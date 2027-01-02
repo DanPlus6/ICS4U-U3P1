@@ -8,13 +8,15 @@ const assetDir = 'assets/game/';
 const filePaths: string[] = fs.readdirSync(
         assetDir,
         { recursive: true, withFileTypes: true }
-)
-        .filter((e) => e.isFile())
-        .map((e) => path.join(e.parentPath, e.name));
+).flatMap(
+        (e) => (e.isFile() && path.extname(e.name).toLowerCase() != '.ts')
+                ? path.join(e.parentPath, e.name)
+                : []
+);
 
 
 // write manifest
-const file = 'assets/game/ASSET_PATHS.ts';
+const file = 'src/graphics/ASSET_PATHS.ts';
 
 const header = `/** Paths to all game assets for asset pre-loading */
 export const ASSET_PATHS: readonly string[] = [\n`;
