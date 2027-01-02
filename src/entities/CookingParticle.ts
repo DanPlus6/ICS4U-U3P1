@@ -19,8 +19,8 @@ export class CookingParticle extends RenderableElement implements Updateable {
 	private _life: number;
 	private _age: number = 0;
 
-        /** Creates a CookingParticle tinted by the Steak's cooking stage (0-8). */
-        constructor({x, y, life, cookingStage}: CookingProps){
+	/** Creates a CookingParticle tinted by the Steak's cooking stage (0-8). */
+	constructor({x, y, life, cookingStage}: CookingProps){
 		super({
 			rx: x, ry: y, rw: CookingParticle.SIZE, rh: CookingParticle.SIZE,
 			rcR: cookingStage == undefined ? 200 : Math.round(255 - 115 * cookingStage / 8),
@@ -32,10 +32,10 @@ export class CookingParticle extends RenderableElement implements Updateable {
 		this._vx = (Math.random() - 0.5) * SIM_CFG.STEAM.SPREAD;
 		this._vy = -SIM_CFG.STEAM.RISE_SPEED;
 		this._life = life;
-        }
+	}
 
-        /** Updates the visual particle. */
-        public update(): void {
+	/** Updates the visual particle. */
+	public update(): void {
 		this._age++;
 		this._rx += this._vx + Math.sin(this._age * 0.5) * CookingParticle.SWAY;
 		this._ry += this._vy;
@@ -46,11 +46,11 @@ export class CookingParticle extends RenderableElement implements Updateable {
 		this._rcA = Math.max(0, Math.min(1, this._life / CookingParticle.FADE_TICKS));
 
 		if (this._life <= 0 || this._ry < 0) removeElement(this);
-        }
+	}
 
 	/** Draws the particle as a plain rectangle (no image). */
 	public render(ctx: CanvasRenderingContext2D): void {
-        	const { cvw, cvh } = RenderManager;
+		const { cvw, cvh } = RenderManager;
 
 		ctx.save();
 		ctx.globalAlpha = this._rcA;
