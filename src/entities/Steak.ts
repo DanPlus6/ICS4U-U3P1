@@ -1,98 +1,93 @@
-import { CONFIG } from "../CONFIG.js";
-import { CookingParticle } from "./CookingParticle.js";
-import { addEntity } from "../core/Registry.js";
-import { Food } from "./Food.js";
+import { Food } from './Food.ts';
+import type { RenEntityProps } from './RenEntity.ts';
+import type { Draggable } from '../control/Draggable.ts';
+import { mouseToSim } from '../control/MouseToSim.ts';
+import { addElement } from '../core/Registry.ts';
+import * as RenderManager from '../core/RenderManager.ts';
+import * as SpatialGrid from '../core/SpatialGrid.ts';
+import { CookingParticle } from './CookingParticle.ts';
+import { SIM_CFG } from './SIM_CFG.ts';
 
-export type CookingImages = [
-        HTMLImageElement, HTMLImageElement, HTMLImageElement,
-        HTMLImageElement, HTMLImageElement, HTMLImageElement,
-        HTMLImageElement, HTMLImageElement, HTMLImageElement
-];
+export interface SteakProps extends RenEntityProps {
+	/** nine images, raw (0) to well cooked (8) */
+	images: HTMLImageElement[];
+}
 
-export type SteakArgs = {
-	x: number;
-	y: number;
-	speed: number;
-	images: CookingImages;
-	zIdx: number;
-};
+/** A Food cooked by the heat above a lit Campfire. */
+export class Steak extends Food implements Draggable {
+	private static readonly MAX_COOK_HP: number = 180;
+	private static readonly COOK_HP_PER_STAGE: number = 20;
+	private static readonly EMIT_INTERVAL: number = 5;
+	private _cookHp: number = 0;
+	private _images: HTMLImageElement[];
+	private _emitTimer: number = 0;
+	private _exposed: boolean = false;
+	private _dragging: boolean = false;
 
-/** Represents a Food Entity that can be cooked by Smoke. */
-export class Steak extends Food {
-        private static readonly RENDER_WIDTH: number = 1 / 20;
-        private static readonly RENDER_HEIGHT: number = 1 / 30;
-        private static readonly MAX_COOK_HP: number = 180;
-        private static readonly COOK_HP_PER_STAGE: number = 20;
-        private static readonly EMIT_INTERVAL: number = 5;
-        private cookHp: number;
-        private images: CookingImages;
-        private emitTimer: number;
-        private exposed: boolean;
+	constructor(props: SteakProps) {
+		super(props);
+		this._images = [...props.images];
+	}
 
-        /**
-         * Creates a raw Steak.
-         */
-        constructor({x, y, speed, images, zIdx }: SteakArgs) {
-                super(x, y, Infinity, speed, Steak.RENDER_WIDTH, Steak.RENDER_HEIGHT, zIdx);
+	/** Called by a heat source; cooks at most once per tick. */
+	public cook(): void {
+		if (this._cookHp < Steak.MAX_COOK_HP) this._exposed = true;
+	}
 
-                this.cookHp = 0;
-                this.images = [...images] as CookingImages;
-                this.emitTimer = 0;
-                this.exposed = false;
-        }
+	/** Follows the mouse if dragged, and cooks while heated. */
+	public update(): void {
+		if (this._dragging) this.followMouse();
 
-        /** Checks nearby objects, then updates cooking progression and visual particle emission. */
-        public override update(): void {
-                // each entity checks its own neighbours (SpatialGrid) and handles the interaction itself
+		if (!this._exposed) {
+			this._emitTimer = 0;
+			return;
+		}
+		this._exposed = false;
+		this._cookHp++;
+		this._emitTimer++;
 
-                this.interactWithNearby();
+		if (this._emitTimer >= Steak.EMIT_INTERVAL - Math.floor(this.getCookingStage() / 3)) {
+			this.emitSteam();
+			this._emitTimer = 0;
+		}
+	}
 
-                if (this.exposed){
-                        this.emitTimer++;
-                        const delay = Steak.EMIT_INTERVAL - Math.floor(this.getCookingStage() / 3);
+	public startDrag(): void { this._dragging = true; }
+	public stopDrag(): void { this._dragging = false; }
 
-                        if (this.emitTimer >= delay){
-                                this.emitCookingParticle();
-                                this.emitTimer = 0;
-                        }
-                }
-                else{
-                        this.emitTimer = 0;
-                }
+	/**
+	 * Determines the current cooking stage.
+	 * @returns The cooking image index (0-8).
+	 */
+	private getCookingStage(): number { return Math.min(Math.floor(this._cookHp / Steak.COOK_HP_PER_STAGE), 8); }
 
-                this.exposed = false;
-        }
+	public render(ctx: CanvasRenderingContext2D): void {
+		const img = this._images[this.getCookingStage()];
+		if (!img || !img.complete || img.naturalWidth == 0) return;
 
-        /**
-         * Handles interactions with other simulation objects.
-         * @param o the object Steak interacts with.
-         */
-        public override interact(o: object): void {
-                if ("canCookFood" in o && o.canCookFood == true){
-                        if (!this.exposed && this.cookHp < Steak.MAX_COOK_HP){
-                                this.increaseCookHp();
-                                this.exposed = true;
-                        }
-                }
-        }
+		const { cvw, cvh } = RenderManager;
+		ctx.drawImage(img, this._rx * cvw, this._ry * cvh, this._rw * cvw, this._rh * cvh);
+	}
 
-        /** Updates the image corresponding to Steak's cooking stage. */
-        public override get image(): HTMLImageElement { return this.images[this.getCookingStage()] ?? this.images[0]; }
+	private emitSteam(): void {
+		addElement(new CookingParticle({
+			x: this.x + Math.random() * this.w,
+			y: this.y,
+			life: SIM_CFG.STEAM.LIFE,
+			cookingStage: this.getCookingStage()
+		}));
+	}
 
-        /**
-         * Determines the current cooking stage.
-         * @returns The cooking sprite index (0-8).
-         */
-        private getCookingStage(): number { return Math.min(Math.floor(this.cookHp / Steak.COOK_HP_PER_STAGE), 8); }
+	private followMouse(): void {
+		const m = mouseToSim();
+		if (!m) return;
 
-        /** Increases cooking exposure without exceeding the maximum. */
-        private increaseCookHp(): void {
-                if (this.cookHp < Steak.MAX_COOK_HP) this.cookHp++;
-        }
-
-        /** Requests a CookingParticle from ParticleManager. */
-        private emitCookingParticle(): void {
-                const x = this.worldX + Math.random() * (this.rw - 0.01);
-                addEntity(new CookingParticle({x, y: this.worldY, life: CONFIG.STEAM.LIFE, cookingStage: this.getCookingStage(), zIdx: CONFIG.STEAM.LAYER}));
-        }
+		const ox = this.x;
+		const oy = this.y;
+		this._rx = m.x;
+		this._ry = m.y;
+		this._x = m.x;
+		this._y = m.y;
+		SpatialGrid.move(ox, oy, this);
+	}
 }
