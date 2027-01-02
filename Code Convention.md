@@ -41,5 +41,5 @@
 - backtick/grave-accent (`) for sentences using quotes (e.g UI text)
   - avoid complex logic inside of formatting box
   - don't use fstring for string conversion, use builtin string conversions and JSON.stringify()
-- double-quote (") for changeable strings, non-import paths, sentences, and/or debug messages when possible
-- single-quote (') for important constant strings that do not involve logic (JS/TS keywords, builtins, import paths)
+- double-quote (") for changeable strings, non-import paths, sentences, debug etc (whenever possible if not single character)
+- single-quote (') for only js/ts keywords or builtins and single characters and imports

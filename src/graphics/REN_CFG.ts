@@ -1,19 +1,16 @@
 /** render layer configs */
 export const REN_CFG = {
         // render manager
-        CANVAS_ID: 'game-canvas',
+        CANVAS_ID: "game-canvas",
 
         // asset loader
         ASSET_LOAD_MAX_RETRIES: 5,
-        IMG_ASSET_EXTENSIONS: [
-                '.png', '.svg', '.webp'
-        ],
-        AUDIO_ASSET_EXTENSIONS: [
-                '.wav', '.mp3', '.ogg', '.flac'
-        ],
-        VIDEO_ASSET_EXTENSIONS: [
-                '.mp4', '.mkv', '.webm'
-        ],
+        IMG_ASSET_EXTENSIONS: [ ".png", ".svg", ".webp" ],
+        IMG_ASSET_PREFIX: "img_",
+        AUDIO_ASSET_EXTENSIONS: [ ".wav", ".mp3", ".ogg", ".flac" ],
+        AUDIO_ASSET_PREFIX: "aud_",
+        VIDEO_ASSET_EXTENSIONS: [ ".mp4", ".mkv", ".webm" ],
+        VIDEO_ASSET_PREFIX: "vid_",
 
         // render layering/z-index config
         TOGGLEABLE_UI_Z_IDX: 100,
