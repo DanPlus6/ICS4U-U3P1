@@ -38,5 +38,5 @@
     },
     "include": [
         "src/**/*"
-    ]
+,         "build_script/getAssetPaths.ts"    ]
 }

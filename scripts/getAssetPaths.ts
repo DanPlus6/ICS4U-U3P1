@@ -1,4 +1,7 @@
-// generate asset loader paths
+// ===================================
+// find assets and generate manifest for asset loader
+// ===================================
+
 import fs from 'fs';
 import path from 'path';
 

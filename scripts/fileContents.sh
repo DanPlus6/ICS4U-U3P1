@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-out="${1:-./files-and-contents.log}"
-: > "$out"
+resFile='./filesContents.txt'
+: > "$resFile"
 
 find . \
     \( \
@@ -18,7 +18,7 @@ find . \
     ! -path './package.json' \
     ! -path './tsconfig.json' \
     ! -path './tmp.sh' \
-    ! -path "$out" \
+    ! -path "$resFile" \
     -print0 |
 xargs -0 sh -c '
     for f do
@@ -26,4 +26,4 @@ xargs -0 sh -c '
         cat -- "$f"
         printf "\n\`\`\`\n\n"
     done
-' _ >> "$out"
+' _ >> "$resFile"
