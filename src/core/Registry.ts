@@ -15,22 +15,22 @@ import * as RenderManager from './RenderManager.ts';
 
 /** Spawns a simulation Entity. */
 export function addEntity<P extends EntityProps>(EntityClass: new (props: P) => Entity, props: P): boolean {
-	return EntityManager.spawnEntity(EntityClass, props);
+        return EntityManager.spawnEntity(EntityClass, props);
 }
 
 /** Removes a simulation Entity. */
 export function removeEntity(e: Entity): void {
-	EntityManager.removeEntity(e);
+        EntityManager.removeEntity(e);
 }
 
 /** Registers a render-layer-only element (e.g. a particle). */
 export function addElement(el: Renderable & Updateable): void {
-	GameLoop.register(el);
-	RenderManager.register(el);
+        GameLoop.register(el);
+        RenderManager.register(el);
 }
 
 /** Removes a render-layer-only element. */
 export function removeElement(el: Renderable & Updateable): void {
-	GameLoop.remove(el);
-	RenderManager.remove(el);
+        GameLoop.remove(el);
+        RenderManager.remove(el);
 }
