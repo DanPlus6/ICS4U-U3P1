@@ -1,147 +1,132 @@
-// TODO: finish Campfire
-
 import { Block, type BlockProps } from './Block.ts';
-import { addEntity } from '../core/Registry.ts';
+import type { Draggable } from '../control/Draggable.ts';
+import { mouseToSim } from '../control/MouseToSim.ts';
+import { addElement } from '../core/Registry.ts';
+import * as RenderManager from '../core/RenderManager.ts';
+import * as SpatialGrid from '../core/SpatialGrid.ts';
 import { SmokeParticle } from './SmokeParticle.ts';
+import { SIM_CFG } from './SIM_CFG.ts';
 
 export interface CampfireProps extends BlockProps {
-	x: number;
-	y: number;
-	speed: number;
-	inactiveImage: HTMLImageElement;
-	flameImages: HTMLImageElement[];
+        /** unlit logs */
+        inactiveImage: HTMLImageElement;
+        /** logs with flame, animation frames */
+        flameImages: HTMLImageElement[];
 };
 
 export class Campfire extends Block {
         private static readonly EMIT_INTERVAL: number = 10;
         private static readonly ANIM_INTERVAL: number = 3;
-        private static readonly RENDER_WIDTH: number = 1 / 20;
-        private static readonly RENDER_HEIGHT: number = 1 / 30;
-        private static readonly Z_IDX: number = 0;
+        /** height of the invisible hitbox above the fire */
+        private static readonly HEAT_HEIGHT: number = 0.15;
+        /** grid cells to search around the fire; must cover the heat zone */
+        private static readonly SEARCH_RADIUS: number = 8;
 
         
-        private emitTimer: number;
-        private animTimer: number;
-        private frame: number;
-        private lit: boolean;
-        private inactiveImage: HTMLImageElement;
-        private flameImages: HTMLImageElement[];
+        private _emitTimer: number;
+        private _animTimer: number;
+        private _frame: number;
+        private _lit: boolean;
+        private _dragging: boolean = false;
+        private _inactiveImage: HTMLImageElement;
+        private _flameImages: HTMLImageElement[];
 
 
         /** Creates an unlit Campfire. */
         constructor(props: CampfireProps){
                 super(props);
-
-                this.emitTimer = 0;
-                this.animTimer = 0;
-                this.frame = 0;
-                this.lit = false;
-
-                this.inactiveImage = inactiveImage;
-                this.flameImages = [...flameImages];
+                this._inactiveImage = props.inactiveImage;
+                this._flameImages = [...props.flameImages];
         }
 
-	/** Gets whether the Campfire should be rendered. */
-	public override get visibility(): boolean { return this.isActive; }
-
-	/** Gets the image for the Campfire's current state (inactive, or the current flame frame). */
-	public override get image(): HTMLImageElement {
-		if (!this.lit) return this.inactiveImage;
-
-		return this.flameImages[this.frame] ?? this.inactiveImage;
-	}
-
-        /** Ignites the Campfire. */
+        /** Ignites the Campfire. (Called from FlintAndSteel) */
         public ignite(): void {
-                if (this.lit) return;
+                if (this._lit) return;
 
-                this.lit = true;
-
-                this.emitTimer = Campfire.EMIT_INTERVAL - 1;
-                this.animTimer = 0;
-
-                this.resetAnimation();
+                this._lit = true;
+                this._frame = 0;
+                this._animTimer = 0;
+                this._emitTimer = Campfire.EMIT_INTERVAL - 1;
         }
 
-        /** Extinguishes the Campfire. */
+        /** Extinguishes the Campfire. (Called from Extinguisher) */
         public extinguish(): void {
-                if (!this.lit) return;
-
-                this.lit = false;
-                this.emitTimer = 0;
-                this.animTimer = 0;
+                this._lit = false;
 
         }
 
-        /** Checks nearby objects, then updates flame animation and Smoke emission. */
-        public override update(): void {
-                // each entity checks its own neighbours and handles the interaction itself
+        public update(): void {
+                if (this._dragging) this.followMouse();
+                if (!this._lit) return;
 
-                this.interactWithNearby();
+                this.animate();
+                this.heatFood();
 
-                if (!this.lit) return;
-
-                this.updateFlame();
-
-                this.emitTimer++;
-
-                if (this.emitTimer >= Campfire.EMIT_INTERVAL) {
+                this._emitTimer++;
+                if (this._emitTimer >= Campfire.EMIT_INTERVAL) {
                         this.emitSmoke();
-                        this.emitTimer = 0;
+                        this._emitTimer = 0;
+                }
+        }
+        public startDrag(): void { this._dragging = true; }
+
+        /** Drops the Campfire and snaps it to the grid. */
+        public stopDrag(): void {
+                this._dragging = false;
+                const w = SIM_CFG.SPATIAL_CELL_WIDTH
+                const h = SIM_CFG.SPATIAL_CELL_HEIGHT;
+                this.moveTo(Math.round(this.x / w) * w, Math.round(this.y / h) * h);
+        }
+
+        public render(ctx: CanvasRenderingContext2D): void {
+                const img = this._lit ? this._flameImages[this._frame] : this._inactiveImage;
+                if (!img || !img.complete || img.naturalWidth == 0) return;
+
+                const { cvw, cvh } = RenderManager;
+                ctx.drawImage(img, this._rx * cvw, this._ry * cvh, this._rw * cvw, this._rh * cvh);
+        }
+
+        /** Cooks anything with a cook() method that overlaps the heat zone. */
+        private heatFood(): void {
+                for (const e of SpatialGrid.getNearby(this.x, this.y, Campfire.SEARCH_RADIUS)) {
+                        const overlaps = e.x < this.x + this.w && e.x + e.w > this.x && e.y < this.y && e.y + e.h > this.y - Campfire.HEAT_HEIGHT;
+
+                        if (overlaps && 'cook' in e && typeof e.cook == 'function') e.cook();
                 }
         }
 
-        /**
-         * Handles interactions with particles that change Campfire state.
-         * @param o the object Campfire interacts with.
-         */
-        public override interact(o: object): void {
-                if ('canIgniteCampfire' in o && o.canIgniteCampfire == true) {
-                        this.ignite();
-                        return;
-                }
+        private animate(): void {
+                this._animTimer++;
+                if (this._animTimer < Campfire.ANIM_INTERVAL) return;
 
-                if ('canExtinguishCampfire' in o && o.canExtinguishCampfire == true) this.extinguish();
+                this._animTimer = 0;
+                const count = this._flameImages.length;
+                if (count > 1) this._frame = (this._frame + 1 + Math.floor(Math.random() * (count - 1))) % count;
         }
 
-	/** Advances the flame animation. */
-	private updateFlame(): void {
-		this.animTimer++;
 
-		if (this.animTimer >= Campfire.ANIM_INTERVAL) {
-			this.advanceFrame();
-			this.animTimer = 0;
-		}
-	}
-
-        /** Advances to the next animation frame. */
-        public advanceFrame(): void {
-                const count = this.flameImages.length;
-                this.frame = (this.frame + 1 + Math.floor(Math.random() * (count - 1))) % count;
+        /** Creates a SmokeParticle at the Campfire's position. */
+        private emitSmoke(): void {
+                addElement(new SmokeParticle({
+                        x: this.x + this.w * 0.3 + Math.random() * this.w * 0.2,
+                        y: this.y,
+                        vx: 0,
+                        vy: -SIM_CFG.SMOKE.RISE_SPEED - Math.random() * SIM_CFG.SMOKE.RISE_VARIATION,
+                        life: SIM_CFG.SMOKE.LIFE
+                }));
         }
 
-        /** Resets the animation to its first frame. */
-        public resetAnimation(): void {
-                this.frame = 0;
+        private followMouse(): void {
+                const m = mouseToSim();
+                if (m) this.moveTo(m.x, m.y);
         }
 
-	/** Creates a SmokeParticle at the Campfire's position. */
-	private emitSmoke(): void {
-                const x = this.worldX + 0.015 + Math.random() * 0.01;
-                const vy = -CONFIG.SMOKE.RISE_SPEED - Math.random() * CONFIG.SMOKE.RISE_VARIATION;
-                addEntity(new SmokeParticle({x, y: this.worldY - 0.012, vx: 0, vy, life: CONFIG.SMOKE.LIFE}));
-	}
-
-        /** Snaps the Campfire to the simulation grid when it is dropped. */
-        public override drop(): void {
-                super.drop();
-                const ox = this.worldX;
-                const oy = this.worldY;
-
-                this._x = Math.round(ox / CONFIG.SPATIAL_CELL_WIDTH) * CONFIG.SPATIAL_CELL_WIDTH;
-                this._y = Math.round(oy / CONFIG.SPATIAL_CELL_HEIGHT) * CONFIG.SPATIAL_CELL_HEIGHT;
-
-                this.syncRenderPosition();
-                this.grid.move(ox, oy, this);
+        private moveTo(x: number, y: number): void {
+                const ox = this.x, oy = this.y;
+                this._x = x;
+                this._rx = x;
+                this._y = y;
+                this._ry = y;
+                SpatialGrid.move(ox, oy, this);
         }
 }

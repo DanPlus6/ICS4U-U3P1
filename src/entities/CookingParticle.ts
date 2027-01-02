@@ -1,72 +1,61 @@
-import { CONFIG } from "../CONFIG.js";
-import { RenderableEntity } from "./RenderableEntity.js";
-import { RenderManager } from "../core/RenderManager.js";
-import { removeEntity } from "../core/Registry.js";
+import { RenderableElement } from '../graphics/RenderableElement.ts';
+import type { Updateable } from '../core/Updateable.ts';
+import { removeElement } from '../core/Registry.ts';
+import * as RenderManager from '../core/RenderManager.ts';
+import { REN_CFG } from '../graphics/REN_CFG.ts';
+import { SIM_CFG } from './SIM_CFG.ts';
 
-export type CookingArgs = {
-	x: number;
-	y: number;
-	life: number;
-	cookingStage: number;
-	zIdx?: number;
-};
+/** cookingStage (0-8) is given for Steak steam and left out for smoke wisps */
+export type CookingProps = { x: number; y: number; life: number; cookingStage?: number };
 
-/** Represents a visual-only particle emitted by cooking Food. */
-export class CookingParticle extends RenderableEntity {
-        private static readonly RENDER_WIDTH: number = 1 / 100;
-        private static readonly RENDER_HEIGHT: number = 1 / 100;
-        private static readonly NO_IMAGE: HTMLImageElement = new Image();
-
-        private cookingStage: number;
+/** Cosmetic steam/wisp: rises in a wave, shrinks and fades. */
+export class CookingParticle extends RenderableElement implements Updateable {
+        private static readonly SIZE: number = 1 / 100;
+        private static readonly FADE_TICKS: number = 10;
+        private static readonly SHRINK: number = 0.96;
+        private static readonly SWAY: number = 0.001;
+        private _vx: number;
+        private _vy: number;
+        private _life: number;
+        private _age: number = 0;
 
         /** Creates a CookingParticle tinted by the Steak's cooking stage (0-8). */
-        constructor({x, y, life, cookingStage, zIdx = 0}: CookingArgs){
-                super(x, y, life, 0, CookingParticle.RENDER_WIDTH, CookingParticle.RENDER_HEIGHT, zIdx);
+        constructor({x, y, life, cookingStage}: CookingProps){
+                super({
+                        rx: x, ry: y, rw: CookingParticle.SIZE, rh: CookingParticle.SIZE,
+                        rcR: cookingStage == undefined ? 200 : Math.round(255 - 115 * cookingStage / 8),
+                        rcG: cookingStage == undefined ? 200 : Math.round(170 - 80 * cookingStage / 8),
+                        rcB: cookingStage == undefined ? 200 : Math.round(180 - 120 * cookingStage / 8),
+                        rzIdx: REN_CFG.PARTICLE_Z_INDEX
+                });
 
-                if (cookingStage < 0 || cookingStage > 8){
-                        console.error("Invalid CookingParticle stage.");
-                        this.cookingStage = 0;
-                }
-                else{
-                        this.cookingStage = cookingStage;
-                }
-
-                this._vx = (Math.random() - 0.5) * CONFIG.STEAM.SPREAD;
-                this._vy = -CONFIG.STEAM.RISE_SPEED;
+                this._vx = (Math.random() - 0.5) * SIM_CFG.STEAM.SPREAD;
+                this._vy = -SIM_CFG.STEAM.RISE_SPEED;
+                this._life = life;
         }
-
-	/** Required by RenderableEntity; particles have no image, so one blank is shared. */
-	public override get image(): HTMLImageElement { return CookingParticle.NO_IMAGE; }
-
-	// colour fades from pink (raw, stage 0) to brown (stage 8)
-	public override get rcR(): number { return Math.round(255 - 115 * this.cookingStage / 8); }
-	public override get rcG(): number { return Math.round(170 - 80 * this.cookingStage / 8); }
-	public override get rcB(): number { return Math.round(180 - 120 * this.cookingStage / 8); }
 
         /** Updates the visual particle. */
-        public override update(): void {
-                this.updateMotion();
-                this.decreaseLife();
-                this.alpha = Math.min(1, this.life / 10);
-                if (this.isExpired()){
-                        this.deactivate();
-                        removeEntity(this);
-                }
+        public update(): void {
+                this._age++;
+                this._rx += this._vx + Math.sin(this._age * 0.5) * CookingParticle.SWAY;
+                this._ry += this._vy;
+                this._rw *= CookingParticle.SHRINK;
+                this._rh *= CookingParticle.SHRINK;
+
+                this._life--;
+                this._rcA = Math.max(0, Math.min(1, this._life / CookingParticle.FADE_TICKS));
+
+                if (this._life <= 0 || this._ry < 0) removeElement(this);
         }
 
-	/** Visual-only: does not interact with other simulation objects. */
-	public override interact(o: object): void {}
+        /** Draws the particle as a plain rectangle (no image). */
+        public render(ctx: CanvasRenderingContext2D): void {
+                const { cvw, cvh } = RenderManager;
 
-	/** Draws the particle as a plain rectangle (no image). */
-	public override render(ctx: CanvasRenderingContext2D): void {
-		if (!this.visibility || !this.isActive) return;
-
-		const { cvw, cvh } = RenderManager.inst();
-
-		ctx.save();
-		ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
-		ctx.fillStyle = `rgb(${this.rcR}, ${this.rcG}, ${this.rcB})`;
-		ctx.fillRect(this.rx * cvw, this.ry * cvh, this.rw * cvw, this.rh * cvh);
-		ctx.restore();
-	}
+                ctx.save();
+                ctx.globalAlpha = this._rcA;
+                ctx.fillStyle = `rgb(${this._rcR}, ${this._rcG}, ${this._rcB})`;
+                ctx.fillRect(this._rx * cvw, this._ry * cvh, this._rw * cvw, this._rh * cvh);
+                ctx.restore();
+        }
 }

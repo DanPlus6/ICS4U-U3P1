@@ -6,15 +6,31 @@
  * Central place for registering game elements with the managers, so that
  * game elements don't need to know which managers exist.
  */
-import type { Entity } from "../entities/Entity.js";
-import { EntityManager } from "./EntityManager.js";
+import type { Entity, EntityProps } from '../entities/Entity.ts';
+import type { Renderable } from '../graphics/Renderable.ts';
+import type { Updateable } from './Updateable.ts';
+import * as EntityManager from './EntityManager.ts';
+import * as GameLoop from './GameLoop.ts';
+import * as RenderManager from './RenderManager.ts';
 
-/** Registers a new Entity with the game. */
-export function addEntity(e: Entity): void {
-	EntityManager.instance.spawnEntity(e);
+/** Spawns a simulation Entity. */
+export function addEntity<P extends EntityProps>(EntityClass: new (props: P) => Entity, props: P): boolean {
+        return EntityManager.spawnEntity(EntityClass, props);
 }
 
-/** Removes an Entity from the game. */
+/** Removes a simulation Entity. */
 export function removeEntity(e: Entity): void {
-	EntityManager.instance.remove(e);
+        EntityManager.removeEntity(e);
+}
+
+/** Registers a render-layer-only element (e.g. a particle). */
+export function addElement(el: Renderable & Updateable): void {
+        GameLoop.register(el);
+        RenderManager.register(el);
+}
+
+/** Removes a render-layer-only element. */
+export function removeElement(el: Renderable & Updateable): void {
+        GameLoop.remove(el);
+        RenderManager.remove(el);
 }

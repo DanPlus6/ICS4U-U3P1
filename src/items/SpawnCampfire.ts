@@ -1,37 +1,35 @@
-// TODO: finish SpawnCampfire
-
 import { SpawnItem, type SpawnItemProps } from './SpawnItem.ts';
 import { Campfire, type CampfireProps } from '../entities/Campfire.ts';
 import { addEntity } from '../core/Registry.ts';
+import { mouseToSim } from '../control/MouseToSim.ts';
 import * as AssetLoader from '../graphics/AssetLoader.ts';
-import * as EntityManager from '../core/EntityManager.ts';
+import { REN_CFG } from '../graphics/REN_CFG.ts';
 
-export interface SpawnCampfireProps extends SpawnItemProps {
-	// finish later
-}
+/** Inventory item that places a Campfire where it is dropped. */
+export class SpawnCampfire extends SpawnItem<Campfire, CampfireProps> {
+        // required by SpawnItem; unused because spawn() is overridden
+        protected spawnType!: Campfire;
+        protected spawnProps!: CampfireProps;
 
-export class SpawnCampfire<Campfire, CampfireProps> extends SpawnItem<Campfire, CampfireProps>  {
-	protected spawnType: Campfire;
-	protected spawnProps: CampfireProps;
-	
-	constructor(props: SpawnCampfireProps) {
-		super(props);
-	}
+        constructor(props: SpawnItemProps) {
+                super(props);
+        }
 
-	// /** Places a Campfire where the item was dropped. */
-	// protected spawn(): void {
-	// 	const loader = AssetLoader.inst();
-	// 	const inactiveImage = loader.get('campfire')[0]!;
-	// 	const flameImages = loader.get('campfire_flame');
+        public override stopDrag(): void {
+                this.spawn();
+                super.stopDrag();
+        }
 
-	// 	addEntity(new Campfire({x: this.rx, y: this.ry, speed: 0, inactiveImage, flameImages}));
-	// }
+        protected override spawn(): void {
+                const m = mouseToSim();
+                if (!m) return;
 
-        // /** stop dragging */
-        // public release(): void {
-        //         EntityManager.spawnEntity(
-        //                 Campfire.constructor(),
-        //                 { rx: this._rx, ry: this._ry, FOOD_CONFIG.CAMPFIRE_SPRITE_SRC }
-        //         );
-        // }
+                addEntity(Campfire, {
+                        x: m.x, y: m.y, rx: m.x, ry: m.y,
+                        w: 1 / 20, h: 1 / 10,
+                        rzIdx: REN_CFG.BLOCK_Z_INDEX,
+                        inactiveImage: AssetLoader.getAsset('block/Campfire')[0]!,
+                        flameImages: AssetLoader.getAsset('block/CampfireFlame')
+                });
+        }
 }
