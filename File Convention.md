@@ -19,8 +19,16 @@
 
 ### Game Assets
 
-- everything in `assets/game`
+#### Organization
+
+- everything goes in `assets/game`
 - game assets are currently organized by dependent object as this is a small game that's yet to encounter shared/duplicate assets
+
+- make subfolders based on parent class names (skip w/ discretion)
+  - format: `assets/game/⁎⁎⁎<Parent names>⁎⁎⁎/<object name>/<asset variable name>.png`
+  - ex: `assets/game/Entity/Item/FireExtinguisher.png`
+  - ex: `assets/game/Entity/Food/Steak/cookSprite_3.png`
+- going by object name makes things easier as typescript, being a horrible language, can probably get the string of a classname and use that to find sprite path
 
 #### Image
 
@@ -37,11 +45,3 @@ hi->lo quality (convert to higher format is lossy):
 - `.png` high quality; for all sprites, can be animated
 - `.svg` vect img format; for scalables like UI
 - `.webp` low quality; for large elems like backgrounds
-
-#### Organization
-
-- make subfolders based on parent class names (skip w/ discretion)
-  - format: `assets/game/⁎⁎⁎<Parent names>⁎⁎⁎/<object name>/<asset variable name>.png`
-  - ex: `assets/game/Entity/Item/FireExtinguisher.png`
-  - ex: `assets/game/Entity/Food/Steak/cookSprite_3.png`
-- going by object name makes things easier as typescript, being a horrible language, can probably get the string of a classname and use that to find sprite path
