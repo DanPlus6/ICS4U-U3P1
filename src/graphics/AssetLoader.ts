@@ -65,7 +65,7 @@ export function getAsset(p: string): Asset {
 type TypeofAsset<T extends 'sprite', 'audio', 'video'>(p: string): T {
         if (
                 p.startsWith(REN_CFG.IMG_ASSET_PREFIX) 
-                || REN_CFG.IMG_ASSET_EXTENSIONS.some((e) => p.endsWith(e))
+                || REN_CFG.IMG_ASSET_EXT.some((e) => p.endsWith(e))
         ) {
                 return ;
         }

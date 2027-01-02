@@ -27,8 +27,8 @@
     - cell
       - 6 sz entity --> 77/6 = 12R5cm cells horiz, 48/6 = 8 cell vert
       - 7sz entity --> 77/7 = 11 cells horiz, 48/7 = 6R6cm cell vert
-
 - idea: expansion-remainder space allocation
-    - edge elements and margins can expand downwards to fill space
-    - our implementation focuses on expanding spatial grid
-    - spacial grid width expand right to fill
+
+  - edge elements and margins can expand downwards to fill space
+  - our implementation focuses on expanding spatial grid
+  - spacial grid width expand right to fill
